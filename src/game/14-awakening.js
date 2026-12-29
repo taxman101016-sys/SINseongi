@@ -47,7 +47,7 @@ function rayBody(o,d,T){const dx=d.x,dz=d.z,ox=o.x-T.x,oz=o.z-T.z,A_=dx*dx+dz*dz
 /* 대신고: 조준점 없이 총은 로봇 정면으로. 좌우는 로봇이 돌고, 위아래는 총이 들린다. 거리만 상대에 맞춰 두 총알 줄기를 모은다 */
 function aimFor(o){const T=foe(o),l=cl(Math.hypot(T.x-o.x,T.z-o.z),150,1200),p=cl(S.lookP,-.5,1.1);return av(o.x+Math.sin(o.h)*l,(o.y||0)+90+Math.tan(p)*l,o.z+Math.cos(o.h)*l);}
 const mouseAim=()=>S.mode==='play'&&!SETON&&!seeing&&!S.over&&!S.lz&&!awBusy()&&S.aw>0&&S.rb===A;
-addEventListener('mousemove',e=>{if(!mouseAim()||!e.buttons)return;const k=.0028*SET.sens/100,c=v=>cl(v||0,-160,160);S.h-=c(e.movementX)*k;S.lookP=cl(S.lookP-c(e.movementY)*k*(SET.inv?-1:1),-.5,1.1);});
+addEventListener('mousemove',e=>{if(!mouseAim()||!e.buttons)return;const k=.0036*SET.sens/100,c=v=>cl(v||0,-160,160);S.h-=c(e.movementX)*k;S.lookP=cl(S.lookP-c(e.movementY)*k*(SET.inv?-1:1),-.5,1.1);});
 function aimTick(d){if(!(S.aw>0&&S.rb===A)||S.over||S.mode!=='play')return;if(!mouseAim()&&!coarse)return;
  /* 화면 끌기·터치로 돌린 시점은 로봇 방향으로 옮기고, 카메라는 항상 로봇 뒤 */
  S.h+=S.lookY;S.lookY=0;ly=0;S.fy=S.h;S.idle=0;}
