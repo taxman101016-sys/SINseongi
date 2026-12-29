@@ -1,0 +1,10 @@
+numpy
+scipy
+trimesh
+manifold3d
+shapely
+opencv-python-headless
+pillow
+fast-simplification
+mapbox_earcut
+networkx

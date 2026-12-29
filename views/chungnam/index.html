@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>충남고 로봇</title>
+<meta name="claude:search" content="A rotatable 3D page of an original knight robot built from a school campus. A play button runs the transformation: a plain grey robot rises from under the sports field, then roof, windows, gate frames, golden leaves and the red brick main building fly in and lock on as armour, belt and wings. Horns, ear fins and visor push out of the head itself. Sliders raise the arms, open the jointed fingers, spread the wings and swing the hanging chains.">
+<style>
+:root{--ink:#12203f;--bar:#0b1f57;--btn:#1f3f93;--gold:#f0c43c;color-scheme:light}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#cfe0ee;color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;left:20px;top:16px;pointer-events:none}
+h1{margin:0;font-size:clamp(24px,4vw,36px);line-height:1.1;letter-spacing:-.02em}
+#say{margin:6px 0 0;max-width:24em}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--bar);color:#fff;padding:12px 20px 14px;display:grid;gap:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border:0;border-radius:4px;background:var(--btn);color:#fff;cursor:pointer}
+button:hover{background:#2f55b8}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button[aria-pressed=true]{background:#fff;color:var(--bar)}
+.go{background:var(--gold);color:var(--ink)}.go:hover{background:#ffd95e}
+input[type=range]{accent-color:var(--gold);margin:0;height:40px}#t{flex:1 1 160px}
+label{display:flex;align-items:center;gap:8px;flex:1 1 170px;font-weight:600;white-space:nowrap}label input{flex:1;width:60px}
+#err{position:fixed;inset:40% 20px auto;text-align:center}
+@media(max-width:600px){#bar{padding:8px 12px 10px}button{padding:0 10px;font-size:14px}#views{flex-wrap:nowrap;overflow-x:auto}#views button{flex:none}header{left:14px;top:12px}label{flex-basis:140px;font-size:14px}}
+</style></head><body>
+<canvas id="c" aria-label="충남고 건물을 바탕으로 만든 기사 로봇 3D 모델"></canvas>
+<header><h1>충남고 로봇</h1><p id="say" aria-live="polite">로봇 모델을 불러오는 중</p></header>
+<div id="bar">
+<div class="row"><button id="play" class="go">변신</button><input id="t" type="range" min="0" max="1000" value="1000" aria-label="변신 진행도"><button id="beat">날갯짓</button></div>
+<div class="row"><label>날개 펼치기 <input id="open" type="range" min="0" max="100" value="0"></label><label>팔 들기 <input id="arm" type="range" min="0" max="100" value="0"></label><label>손 펴기 <input id="hand" type="range" min="0" max="100" value="0"></label><label>사슬 흔들기 <input id="wind" type="range" min="0" max="100" value="25"></label></div>
+<div class="row" id="views"></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="main.js"></script>
+</body></html>
