@@ -50,7 +50,7 @@ function dashTick(o,d){o.dc=Math.max(0,(o.dc||0)-d);if(!(o.ds>0))return 0;o.ds-=
 /* 주먹 진행: 누가 치든 같은 규칙 */
 const hookTurn=(o,d)=>{if(o.hk>0){const a=Math.min(o.hk,4.5*d);o.hk-=a;o.h-=a;}};
 function punchOf(o){if(o.atk||o.aw>0&&o.rb===A)return;if(o.lk>0||o.up||o.lt2<.45){o.pq=1;return;}if(o.ds>0){o.pq=1;return;}if(o.pt<PCD){if(o.pt>.25)o.pq=1;return;}if(o.shOn)return;o.pk=(o.pk+1)%4;o.pt=0;o.hitP=0;if(o===S)NT.pn++;o.rd=1.5;boom(o===S?.14:.1,[120,120,100,82][o.pk],.2,1600);}
-function punchTick(o,d){o.rd=Math.max(0,o.rd-d);if(o.pt<3)o.pt+=d*PSP;const T=foe(o);if(o.pt<PU[o.pk].t1&&o.pt>.06&&!S.lz&&(o.y||0)<2){/* 상대가 앞에 있으면 닿을 만큼 한 발 들어간다 */const x=T.x-o.x,z=T.z-o.z,n=Math.hypot(x,z);if(n>78&&n<165&&(x*Math.sin(o.h)+z*Math.cos(o.h))/n>.8&&T.down<=0){const v=Math.min(n-78,230*d);o.x+=x/n*v;o.z+=z/n*v;}}if(o.pq&&o.pt>=PCD&&!(o.ds>0)){o.pq=0;punchOf(o);}}
+function punchTick(o,d){o.rd=Math.max(0,o.rd-d);if(o.pt<3)o.pt+=d*psp(o);const T=foe(o);if(o.pt<PU[o.pk].t1&&o.pt>.06&&!S.lz&&(o.y||0)<2){/* 상대가 앞에 있으면 닿을 만큼 한 발 들어간다 */const x=T.x-o.x,z=T.z-o.z,n=Math.hypot(x,z);if(n>78&&n<165&&(x*Math.sin(o.h)+z*Math.cos(o.h))/n>.8&&T.down<=0){const v=Math.min(n-78,230*d);o.x+=x/n*v;o.z+=z/n*v;}}if(o.pq&&o.pt>=PCD&&!(o.ds>0)){o.pq=0;punchOf(o);}}
 function hitTick(o){const p=PU[o.pk];if(!S.lz&&o.pt>p.t1-.03&&o.pt<p.t1+.17&&!o.hitP&&strike(o,foe(o)))o.hitP=1;}
 function hurt(T,n){T.hp=Math.max(0,T.hp-n);if(T===S){hurtA=1;zap(n>40?.95:.72);}}
 let hurtA=0;

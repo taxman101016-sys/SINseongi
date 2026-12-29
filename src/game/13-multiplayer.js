@@ -65,7 +65,7 @@ function netRival(d){const cin=S.oz||S.pz||S.mz||S.wz,r=NT.r,g=r&&NT.rp&&!NT.los
   if(r.dn!==NT.rdn){if(NT.rdn>=0){E.ds=DT;E.ph=DPH;E.pt=9;boom(.28,64,.45,1500);for(const q of[1,-1])puff(E.x+Math.cos(E.h)*16*q,5,E.z-Math.sin(E.h)*16*q,3,20,34,0xcdbb98,.7,.6);}NT.rdn=r.dn;}
   E.nfire=r.fire;if(r.fire)E.aimP=av(...r.aim);E.shOn=r.sh;E.shn=r.shn;E.shc=r.shc;E.st=Math.max(E.st,r.st);fl=r.fly;ln=r.lean;E.lw=damp(E.lw||0,r.lw,20,d);E.v=damp(E.v,r.cz?0:r.v,14,d);E.kn=damp(E.kn,Math.max(r.kn,E.down>0?1:0),6,d);}
  else{E.v=damp(E.v,0,4,d);E.shOn=false;if(!cin)E.kn=damp(E.kn,E.down>0?1:0,E.down>0?3.4:2.4,d);}
- E.sh=damp(E.sh,E.shOn?1:0,E.shOn?17:13,d);if(E.pt<3)E.pt+=d*PSP;if(!cin){E.fl=damp(E.fl||0,fl,12,d);E.tx=E.fl<.3&&E.y>0?-.22*cl(E.y/13,0,1):0;E.back=damp(E.back,0,5,d);E.crouch=damp(E.crouch,0,6,d);}
+ E.sh=damp(E.sh,E.shOn?1:0,E.shOn?17:13,d);if(E.pt<3)E.pt+=d*psp(E);if(!cin){E.fl=damp(E.fl||0,fl,12,d);E.tx=E.fl<.3&&E.y>0?-.22*cl(E.y/13,0,1):0;E.back=damp(E.back,0,5,d);E.crouch=damp(E.crouch,0,6,d);}
  const eo=E.ph;if(E.ds>0){E.ds-=d;E.ph+=d*9;E.amp=damp(E.amp,1,48,d);}else{E.amp=damp(E.amp,E.y>2?0:cl(Math.abs(E.v)/26,0,1),8,d);E.ph+=d*Math.sign(E.v||1)*cad(E.rb,Math.abs(E.v),0);if(!cin&&!(E.y>0)&&E.down<=0&&E.amp>.25&&Math.floor(eo/PI)!==Math.floor(E.ph/PI))stepS(SV*.75*E.amp/(1+Math.pow(Math.hypot(S.x-E.x,S.z-E.z)/260,2)));}
  if(E.atk&&!cin)atkTick(E,d,false);place(E,d,{fly:E.fl||0,lean:cin?0:ln,sp:E.ds>0?VR:E.v});hitTick(E);
  if(g&&S.mode==='play'&&!S.over&&!S.lz&&r.over&&r.hp<=0){NT.okko=true;ko(E);NT.okko=false;}}
