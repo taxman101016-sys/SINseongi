@@ -3,7 +3,7 @@
    대성고: 손등 일본도. X로 참격 → 참격 → 강 참격(35). 상대가 떠 있으면 거미줄처럼 걸고 따라다니며 벤다. 공중 타격은 2 적다 */
 const AW={dur:30,cine:5,rate:8,dmg:3,speed:850,range:900,turn:6,spread:.008,cd:.75,spd:1.27,slash:20,slash3:35,airCut:2,hook:1000,web:2.4};
 const av=(x,y,z)=>new THREE.Vector3(x,y,z),aq=new THREE.Quaternion(),am=new THREE.Matrix4();
-const awBusy=()=>S.oz||S.pz||S.mz||S.wz;
+const awBusy=()=>S.oz||S.pz||S.mz||S.sz||S.wz;
 /* 무기 */
 const GUN=[null,null],SPEAR=[null,null],KAT=[null,null],CABLE=[],ARCS=[],SHOTS=[],FLASH=[];
 const awG=new THREE.Group();sc.add(awG);
@@ -46,9 +46,9 @@ function spears(o,i,k,dir){const w=SPEAR[i];if(!w)return;w.visible=k>.01;if(!w.v
 function rayBody(o,d,T){const dx=d.x,dz=d.z,ox=o.x-T.x,oz=o.z-T.z,A_=dx*dx+dz*dz;if(A_<1e-6)return null;const B_=ox*dx+oz*dz,C_=ox*ox+oz*oz-34*34,q=B_*B_-A_*C_;if(q<0)return null;const t=(-B_-Math.sqrt(q))/A_;if(t<0)return null;const y=o.y+d.y*t;return y>(T.y||0)&&y<(T.y||0)+150?t:null;}
 /* 대신고: 조준점 없이 총은 로봇 정면으로. 좌우는 로봇이 돌고, 위아래는 총이 들린다. 거리만 상대에 맞춰 두 총알 줄기를 모은다 */
 function aimFor(o){const T=foe(o),l=cl(Math.hypot(T.x-o.x,T.z-o.z),150,1200),p=cl(S.lookP,-.5,1.1);return av(o.x+Math.sin(o.h)*l,(o.y||0)+90+Math.tan(p)*l,o.z+Math.cos(o.h)*l);}
-const mouseAim=()=>S.mode==='play'&&!SETON&&!seeing&&!S.over&&!S.lz&&!awBusy()&&S.aw>0&&S.rb===A;
+const mouseAim=()=>S.mode==='play'&&!SETON&&!seeing&&!S.over&&!S.lz&&!awBusy()&&S.aw>0&&(S.rb===A||S.rb===DJ);
 addEventListener('mousemove',e=>{if(!mouseAim()||!e.buttons)return;const k=.0036*SET.sens/100,c=v=>cl(v||0,-160,160);S.h-=c(e.movementX)*k;S.lookP=cl(S.lookP-c(e.movementY)*k*(SET.inv?-1:1),-.5,1.1);});
-function aimTick(d){if(!(S.aw>0&&S.rb===A)||S.over||S.mode!=='play')return;if(!mouseAim()&&!coarse)return;
+function aimTick(d){if(!(S.aw>0&&(S.rb===A||S.rb===DJ))||S.over||S.mode!=='play')return;if(!mouseAim()&&!coarse)return;
  /* 화면 끌기·터치로 돌린 시점은 로봇 방향으로 옮기고, 카메라는 항상 로봇 뒤 */
  S.h+=S.lookY;S.lookY=0;ly=0;S.fy=S.h;S.idle=0;}
 /* 총알 */
@@ -107,26 +107,27 @@ function takeSlash(T,n,fx,fz,push,bl){if(bl){T.shn--;T.bk=1;T.kx=fx*40;T.kz=fz*4
 function canAwaken(o){return !o.awu&&!(o.aw>0)&&o.down<=0&&!awBusy()&&!S.lz&&!S.over&&!((o.y||0)>2)&&!((foe(o).y||0)>2&&S.net);}
 function awaken(o){if(S.mode!=='play')return;if(o.awu){if(o===S)say('각성은 한 전투에 한 번만 쓸 수 있어',1.4);return;}if(!canAwaken(o)){if(o===S)say('땅에 서 있을 때 각성할 수 있어',1.2);return;}wStart(o);if(S.net&&o===S)netSp('w');}
 function wStart(o){o.awu=1;awNew=true;AT=o;DF=foe(o);S.wz=true;S.lz=true;S.lt=0;for(const p of[S,E]){Object.assign(p,{sp:0,v:0,turn:0,pt:9,pq:0,rd:0,kx:0,kz:0,vy:0,crouch:0,burst:0,shT:0,ds:0,st:0,sh:0,shOn:false,atk:null,web:null,y:0});p.rb.shield.visible=false;}S.air=false;S.up=0;mt=.01;
- const r=Math.atan2(DF.x-o.x,DF.z-o.z);o.h=r;const c=$('cut');c.textContent='각성';c.style.webkitTextStrokeColor=o.rb===A?'#0b3a29':o.rb===B?'#5a0f0c':'#0b2f7d';document.body.classList.add('cine');boom(.3,60,1,400);rise();}
+ const r=Math.atan2(DF.x-o.x,DF.z-o.z);o.h=r;const c=$('cut');c.textContent='각성';c.style.webkitTextStrokeColor=o.rb===A?'#0b3a29':o.rb===B?'#5a0f0c':o.rb===CN?'#0b2f7d':'#146a94';document.body.classList.add('cine');boom(.3,60,1,400);rise();}
 function wEnd(){S.wz=false;document.body.classList.remove('cine');rays.visible=false;$('cut').style.opacity=0;showR();for(const w of SPEAR)if(w)w.visible=false;}
-function awOff(o){o.aw=0;o.atk=null;o.web=null;o.pull=null;if(o.rb===CN)return;if(o.rb===A){hands(1);for(const g of GUN)if(g)g.visible=false;}else{kat(0);for(const c of CABLE)c.visible=false;}}
+function awOff(o){o.aw=0;o.atk=null;o.web=null;o.pull=null;if(o.rb===CN)return;if(o.rb===DJ){bigOff(bigOf(o));return;}if(o.rb===A){hands(1);for(const g of GUN)if(g)g.visible=false;}else{kat(0);for(const c of CABLE)c.visible=false;}}
 function awClear(){wEnd();hands(1);kat(0);for(const g of GUN)if(g)g.visible=false;for(const c of CABLE)c.visible=false;for(const s of SHOTS){s.t=-1;s.m.visible=false;}for(const f of FLASH)f.visible=false;for(const a of ARCS)a.m.visible=false;}
 /* 매 순간: 컷신 진행, 남은 시간, 연사 */
 function awTick(d){
- if(S.wz){const o=S.lt;S.lt+=d;const t=S.lt,at=k=>o<k&&t>=k;if(AT.rb===A){if(at(1)){boom(.4,80,.5,900);S.shake=.25;}if(at(1.9))boom(.5,55,.7,700);if(at(2.6))rise();if(t>3.5&&t<4.9){S.shake=Math.max(S.shake,.16);if(Math.floor(o*8)!==Math.floor(t*8))boom(.25,150,.1,2200);}}else if(AT.rb===CN){if(at(.1))boom(.3,60,.8,500);for(const k of[1.2,1.82,2.44])if(at(k)||at(k+.13)){boom(.5,170,.35,3000);S.shake=.3;const j=[['tor',.95,.5,.1],['pad',.35,.35,0],['sh',.75,-1.2,.1]][k===1.2?0:k===1.82?1:2],s=o<k&&t>=k?1:-1;c0.set(j[1]*s,j[2],j[3]);CJ[j[0]==='tor'?'tor':j[0]+(s>0?'P':'N')].localToWorld(c0);puff(c0.x,c0.y,c0.z,7,9,34,0xe8f0ff,.45,.95);}if(at(3))rise();if(at(3.2)||at(3.5)){boom(.45,380,.2,4000);S.shake=.25;}if(at(3.8)){boom(.6,50,1,500);S.shake=.35;}}else{if(at(.8))boom(.3,200,.4,1500);if(at(1.7)||at(1.95)||at(2.2))boom(.3,140,.2,1800);if(at(2.6)){boom(.6,90,.8,1400);S.shake=.4;}if(at(3.15)){boom(.5,260,.6,2200);S.shake=.3;}if(at(4)){boom(.6,50,1,500);S.shake=.35;}}
-   if(t>=AW.cine){const w=AT;wEnd();S.lz=false;S.lt=0;S.vj=1;w.aw=AW.dur;w.combo=0;w.acd=.3;w.fc=0;w.plc=PLT.first;w.whc=.4;w.wt=9;w.pull=null;if(w===S)say(S.rb===CN?'가까이 가면 사슬이 알아서 때려. 10초마다 상대를 끌어와':S.rb===A?(coarse?'사격 버튼을 누르고 있으면 유도탄이 나가':`${KY('aw')}를 누르고 있으면 유도탄. 마우스를 누른 채 움직여 조준해`):(coarse?'참격 버튼을 눌러':`${KY('aw')}로 참격! 세 번째는 강타`),3.4);else say(`${w.rb.name} 로봇이 각성했어`,2);}return;}
+ if(S.wz){const o=S.lt;S.lt+=d;const t=S.lt,at=k=>o<k&&t>=k;if(AT.rb===A){if(at(1)){boom(.4,80,.5,900);S.shake=.25;}if(at(1.9))boom(.5,55,.7,700);if(at(2.6))rise();if(t>3.5&&t<4.9){S.shake=Math.max(S.shake,.16);if(Math.floor(o*8)!==Math.floor(t*8))boom(.25,150,.1,2200);}}else if(AT.rb===CN){if(at(.1))boom(.3,60,.8,500);for(const k of[1.2,1.82,2.44])if(at(k)||at(k+.13)){boom(.5,170,.35,3000);S.shake=.3;const j=[['tor',.95,.5,.1],['pad',.35,.35,0],['sh',.75,-1.2,.1]][k===1.2?0:k===1.82?1:2],s=o<k&&t>=k?1:-1;c0.set(j[1]*s,j[2],j[3]);CJ[j[0]==='tor'?'tor':j[0]+(s>0?'P':'N')].localToWorld(c0);puff(c0.x,c0.y,c0.z,7,9,34,0xe8f0ff,.45,.95);}if(at(3))rise();if(at(3.2)||at(3.5)){boom(.45,380,.2,4000);S.shake=.25;}if(at(3.8)){boom(.6,50,1,500);S.shake=.35;}}else if(AT.rb===DJ){if(at(.25))rise();for(const k of[1.6,2.02,2.44,2.86])if(at(k+.45)){boom(.55,120+k*30,.3,2400);S.shake=.28;}if(at(3.9))rise();if(at(4.6)){boom(.6,50,1,500);S.shake=.35;}}else{if(at(.8))boom(.3,200,.4,1500);if(at(1.7)||at(1.95)||at(2.2))boom(.3,140,.2,1800);if(at(2.6)){boom(.6,90,.8,1400);S.shake=.4;}if(at(3.15)){boom(.5,260,.6,2200);S.shake=.3;}if(at(4)){boom(.6,50,1,500);S.shake=.35;}}
+   if(t>=AW.cine){const w=AT;wEnd();S.lz=false;S.lt=0;S.vj=1;w.aw=w.rb===DJ?LZ.dur:AW.dur;w.combo=0;w.acd=.3;w.fc=0;w.plc=PLT.first;w.whc=.4;w.wt=9;w.pull=null;if(w===S)say(S.rb===DJ?(coarse?'발사 버튼을 누르고 있으면 레이저가 나가':`${KY('aw')}를 누르고 있으면 레이저. 마우스를 누른 채 움직여 조준해`):S.rb===CN?'가까이 가면 사슬이 알아서 때려. 10초마다 상대를 끌어와':S.rb===A?(coarse?'사격 버튼을 누르고 있으면 유도탄이 나가':`${KY('aw')}를 누르고 있으면 유도탄. 마우스를 누른 채 움직여 조준해`):(coarse?'참격 버튼을 눌러':`${KY('aw')}로 참격! 세 번째는 강타`),3.4);else say(`${w.rb.name} 로봇이 각성했어`,2);}return;}
  const live=S.mode==='play'&&!S.over&&!awBusy()&&!S.lz;
  for(const o of[S,E]){o.acd=Math.max(0,(o.acd||0)-d);
   /* 연습에서는 한 판이 끝나고 상대가 일어나면 다시 쓸 수 있다 */if(!S.ai&&!S.net){if(E.down>0)S.wasDown=1;else if(S.wasDown){S.wasDown=0;S.awu=0;}}
   if(!(o.aw>0))continue;if(o.down>0){awOff(o);continue;}if(live){o.aw-=d;if(o.aw<=0){awOff(o);if(o===S)say('각성이 끝났어',1.6);continue;}}
   if(o.rb===CN){cnTick(o,d,live);pullTick(o,d,live);continue;}
+  if(o.rb===DJ){o.fire=live&&o.lk<=0&&o.hp>0&&(o===S?IN.aw:S.net?!!o.nfire:!!o.wantFire);if(o.fire&&o===S)o.aimP=aimFor(S);beamTick(o,d);}
   if(o.rb===A){o.fire=live&&o.lk<=0&&o.hp>0&&(o===S?IN.aw:S.net?!!o.nfire:!!o.wantFire);if(o.fire){if(o===S)o.aimP=aimFor(S);o.fc=(o.fc||0)-d;if(o.fc<=0){o.fc=Math.max(o.fc+1/AW.rate,0);if(o.aimP)shoot(o,o.aimP,!(S.net&&o===E));}}else o.fc=Math.min(o.fc||0,0)<0?0:Math.max(0,(o.fc||0)-d);}}
  aimTick(d);shotsTick(d);}
 function webLine(o,g,n){const T=foe(o),first=n>1?0:(o.web&&o.web.side<0?1:0);rv.updateMatrixWorld(true);for(const c of CABLE)c.visible=false;
  for(let i=0;i<n;i++){const j=n>1?i:first,c=CABLE[j];RV.arms[j].h.getWorldPosition(c.position);const tg=av(T.x,(T.y||0)+90,T.z),len=tg.distanceTo(c.position);c.lookAt(tg);c.scale.set(2.4,2.4,Math.max(1,len*g));c.visible=true;}}
 /* 로봇 자세가 정해진 다음 무기와 팔을 덮어쓴다 */
 function awDraw(d){
- if(S.wz){wDraw();return;}if(S.oz||S.pz||S.mz){hands(1);kat(0);for(const g of GUN)if(g)g.visible=false;for(const c of CABLE)c.visible=false;return;}
+ if(S.wz){wDraw();return;}if(S.oz||S.pz||S.mz||S.sz){hands(1);kat(0);for(const g of GUN)if(g)g.visible=false;for(const c of CABLE)c.visible=false;return;}
  let gunOn=false,katOn=false;
  for(const o of[S,E]){if(!(o.aw>0))continue;const R=o.rb;
   if(R===A){gunOn=true;const firing=o.fire,T=foe(o);let aim=o===S?aimFor(S):o.aimP||av(T.x,(T.y||0)+85,T.z);o.gp=o.gp||aim.clone();if(!firing&&o!==S){aim=av(o.x+Math.sin(o.h)*600,(o.y||0)+85,o.z+Math.cos(o.h)*600);}o.gp.lerp(aim,1-Math.exp(-(firing?30:8)*d));
@@ -144,6 +145,7 @@ function awDraw(d){
 /* ── 컷신: 콘티 순서대로 ── */
 const wP=(x,y,z)=>{const o=AT,fx=Math.sin(o.h),fz=Math.cos(o.h);return av(o.x+fz*x+fx*z,y,o.z-fx*x+fz*z);};/* x 로봇의 왼쪽, z 앞 */
 function wDraw(){const t=S.lt,o=AT;if(o.rb===CN){hands(1);kat(0);cwPose(t);return;}
+ if(o.rb===DJ){hands(1);kat(0);djWPose(t);return;}
  if(o.rb===A){kat(0);const out=ss(1.05,1.5,t),gun=ss(1.6,2.45,t),front=ss(3.2,3.5,t);for(let i=0;i<2;i++)A.arm(i,mix(0,-8,front),-4,mix(14,16,front),mix(mix(-8,-90,ss(.8,1.4,t)),-88,front),0);me.updateMatrixWorld(true);hands(1-out);
   const aim=wP(0,95,700);gunAt(o,mix(0,.62,gun)+.38*ss(2.5,3.1,t),aim,t>2.9);
   if(t>2.5)for(let i=0;i<2;i++){const g=GUN[i];if(g)g.rotateZ((i?-1:1)*Math.min(1,(t-2.5)/.6)*Math.sin(t*40)*.05);}
@@ -161,13 +163,14 @@ function wCam(d,sy){const t=S.lt,o=AT,w=Math.max(1,1.25/cam.aspect),see=(p,l,f)=
   else if(t<3.5){const u=g(2.5,3.5);see(wP(mix(285,250,u)*w,mix(96,84,u),mix(50,95,u)),wP(0,82,42),50);}
   else{const u=g(3.5,5);see(wP(-40*(1-u),mix(48,60,u),mix(300,355,u)*w),wP(0,92,0),52);}}
  else if(o.rb===CN)cwCam(t,see,g,L,w);
+ else if(o.rb===DJ)djWCam(t,see,g,L,w);
  else{if(t<.8){const u=g(0,.8);see(wP(mix(30,8,u)*w,mix(146,140,u),mix(95,62,u)*w),wP(0,139,0),44);}
   else if(t<1.6){const u=g(.8,1.6);see(wP(mix(-60,-20,u),mix(110,96,u),-mix(235,200,u)*w),wP(0,82,0),52);}
   else if(t<2.4){const u=g(1.6,2.4);see(wP(mix(250,285,u)*w,80,mix(40,110,u)),wP(0,76,mix(30,62,u)),52);}
   else if(t<3.1){const u=g(2.4,3.1);see(wP(0,mix(96,104,u),mix(285,250,u)*w),wP(0,108,0),52);}
   else if(t<3.95){const u=g(3.1,3.95);see(wP(mix(60,30,u),70,mix(300,325,u)*w),wP(0,80,0),54);}
   else{const u=g(3.95,5);see(wP(0,mix(44,58,u),mix(285,350,u)*w),wP(0,100,0),54);}}
- cam.position.y=Math.max(5,cam.position.y+sy*1.5);DF.rb.root.visible=false;rays.visible=true;rays.position.copy(cam.position);rays.quaternion.copy(cam.quaternion);rays.translateZ(-1000);const H=2000*Math.tan(cam.fov*D/2)*1.02;rays.scale.set(H*cam.aspect,H,1);const q=rays.material.uniforms;q.t.value=calm?1:t;q.o.value=ss(0,.2,t)*(1-ss(4.8,5,t));q.a.value=cam.aspect;q.r.value=o.rb===A?0:o.rb===B?1:2;q.m.value=1;
+ cam.position.y=Math.max(5,cam.position.y+sy*1.5);DF.rb.root.visible=false;rays.visible=true;rays.position.copy(cam.position);rays.quaternion.copy(cam.quaternion);rays.translateZ(-1000);const H=2000*Math.tan(cam.fov*D/2)*1.02;rays.scale.set(H*cam.aspect,H,1);const q=rays.material.uniforms;q.t.value=calm?1:t;q.o.value=ss(0,.2,t)*(1-ss(4.8,5,t));q.a.value=cam.aspect;q.r.value=o.rb===A?0:o.rb===B?1:o.rb===CN?2:-1;q.m.value=1;
  const c=$('cut');c.style.opacity=ss(4.15,4.3,t)*(1-ss(4.85,5,t));c.style.transform=`skewX(-9deg) translateX(${(1-ss(4.15,4.35,t))*-60}px)`;}
 /* 충남고 각성 컷신: 얼굴 → 옆구리·어깨·다리 순서로 사슬이 터져 나옴 → 뒤에서 한꺼번에 휘두름 → 정면 */
 function cwPose(t){const br=ss(.9,1.25,t),op=ss(2.95,3.4,t),end=ss(3.75,4.2,t);for(let i=0;i<2;i++)CN.arm(i,mix(mix(6,-24,br),mix(18,-14,end),op),mix(0,-6,br)*(1-op),mix(mix(8,16,br),mix(62,34,end),op),mix(mix(-14,-78,br),mix(-16,-44,end),op),0);CJ.head.rotation.x=mix(.2*br*(1-op),-.1,op);CN.root.updateMatrixWorld(true);}
@@ -179,14 +182,14 @@ function cwCam(t,see,g,L,w){if(t<1){const u=g(0,1);see(wP(mix(26,5,u)*w,mix(151,
  else{const u=g(3.75,5);see(wP(0,mix(30,42,u),mix(250,310,u)*w),wP(0,96,0),58);}}
 /* AI 상대의 각성 */
 function aiAwake(d,r){E.wantFire=false;if(!E.awu&&E.hp<HPM*.6&&canAwaken(E)&&E.pt>=PCD&&r<600&&E.lk<=0){wStart(E);return;}if(!(E.aw>0))return;
- if(E.rb===A){E.wt2=((E.wt2||0)+d)%2.6;E.wantFire=E.wt2<1.5&&r<800;if(E.wantFire){E.h+=cl(wrap(Math.atan2(S.x-E.x,S.z-E.z)-E.h),-2*d,2*d);const tg=av(S.x+Math.sin(time*2.3)*30,(S.y||0)+80+Math.sin(time*3.1)*35,S.z+Math.cos(time*1.7)*30);E.aimP=E.aimP?E.aimP.lerp(tg,1-Math.exp(-4*d)):tg;}}
+ if(E.rb===A||E.rb===DJ){E.wt2=((E.wt2||0)+d)%2.6;E.wantFire=E.wt2<1.5&&r<(E.rb===DJ?2000:800);if(E.wantFire){E.h+=cl(wrap(Math.atan2(S.x-E.x,S.z-E.z)-E.h),-2*d,2*d);const tg=av(S.x+Math.sin(time*2.3)*30,(S.y||0)+80+Math.sin(time*3.1)*35,S.z+Math.cos(time*1.7)*30);E.aimP=E.aimP?E.aimP.lerp(tg,1-Math.exp(-4*d)):tg;}}
  else if(E.rb===B&&!E.atk&&E.acd<=0&&E.lk<=0&&(r<300||(S.y>15&&r<600))&&Math.random()<d*1.5){slashStart(E);E.acd=3;}}
 /* 화면 표시 */
 function awHud(){const e=$('awh'),x=$('xh'),on=S.mode==='play'&&!S.over;e.style.display=on?'block':'none';
  const t=(S.aw>0?`각성 ${Math.ceil(S.aw)}초`+(S.rb===CN?` · 끌어오기 ${Math.ceil(Math.max(0,S.plc))}초`:''):S.awu?'각성 사용함':coarse?'각성 가능':`${KY('aw')} 각성 가능`)+(S.rb===CN&&!coarse?` · ${KY('rk')} 로켓포 ${S.rkc>0?Math.ceil(S.rkc)+'초':'준비'}`:'');$('brk').style.opacity=S.rkc>0?.45:1;if(e.textContent!==t)e.textContent=t;e.classList.toggle('on',S.aw>0);
  x.style.display='none';
- const b=$('baw'),n=S.aw>0?(S.rb===A?'사격':S.rb===B?'참격':'사슬'):'각성';if(b.textContent!==n)b.textContent=n;b.style.opacity=S.awu&&!(S.aw>0)?.4:1;}
+ const b=$('baw'),n=S.aw>0?(S.rb===A?'사격':S.rb===B?'참격':S.rb===CN?'사슬':'발사'):'각성';if(b.textContent!==n)b.textContent=n;b.style.opacity=S.awu&&!(S.aw>0)?.4:1;}
 
 const raw=atob(self.GLB),buf=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)buf[i]=raw.charCodeAt(i);self.GLB='';
-new GLTFLoader().parse(buf.buffer,'',async g=>{setup(g);await gloss();await cnLoad();mkShield(A);mkShield(B);mkShield(CN);lobby();applySet();keyHelp();$('goA').textContent='대신고에 타기';$('goB').textContent='대성고에 타기';$('goC').textContent='충남고에 타기';$('goA').disabled=$('goB').disabled=$('goC').disabled=false;self.game={CN,CJ,X3,WC,XC,ROC,mStart,wStart,rkFire,pullGo,whipGo,showR,mapG,MT,get chn(){return chn},SET,KB,openSet,closeSet,get SETON(){return SETON},get look(){return look},get BUS(){return BUS},get mute(){return mute},NT,join,choose,toPick,netSend,step,setFull,get time(){return time},get AT(){return AT},get DF(){return DF},oStart,pStart,place,punchOf,rush,adv(t){step(t);draw(t);},S,E,IN,N,get BL(){return BL},get DY(){return DY},get BO(){return BO},HM,CU,get FI(){return FI},get MP(){return MP},LD,RV,gloss:()=>self.glossN,get SND(){return{ac,SB,mus,vss,mute}},setMap,wreck,resetMap,sim(t){const k=Math.round(t/.033);for(let i=0;i<k;i++)step(.033);},snap(){for(let i=0;i<30;i++)camera(.033);hudt=ut=9;hol=1;frK='';draw(.033);},camera0:d=>{camera(d);cam.updateMatrixWorld();},zap,GL,punch,toggle,sc,begin,lobby,fire,A,B,THREE,VW,VR,pose,cam,sc,PU,ik:()=>ikMax,ik0:()=>{ikMax=0},cam,ren};if(self.__still){step(.01);draw(.01);}else requestAnimationFrame(frame);},e=>{$('goA').textContent='불러오기 실패';$('intro').textContent='로봇을 불러오지 못했어요. 새로고침해 주세요.';console.error(e);});
+new GLTFLoader().parse(buf.buffer,'',async g=>{setup(g);await gloss();await cnLoad();await djLoad();mkShield(A);mkShield(B);mkShield(CN);mkShield(DJ);djArt();lobby();applySet();keyHelp();$('goA').textContent='대신고에 타기';$('goB').textContent='대성고에 타기';$('goC').textContent='충남고에 타기';$('goD').textContent='대전고에 타기';$('goA').disabled=$('goB').disabled=$('goC').disabled=$('goD').disabled=false;self.game={DJ,X4,BIG,djStart,swave,CN,CJ,X3,WC,XC,ROC,mStart,wStart,rkFire,pullGo,whipGo,showR,mapG,MT,get chn(){return chn},SET,KB,openSet,closeSet,get SETON(){return SETON},get look(){return look},get BUS(){return BUS},get mute(){return mute},NT,join,choose,toPick,netSend,step,setFull,get time(){return time},get AT(){return AT},get DF(){return DF},oStart,pStart,place,punchOf,rush,adv(t){step(t);draw(t);},S,E,IN,N,get BL(){return BL},get DY(){return DY},get BO(){return BO},HM,CU,get FI(){return FI},get MP(){return MP},LD,RV,gloss:()=>self.glossN,get SND(){return{ac,SB,mus,vss,mute}},setMap,wreck,resetMap,sim(t){const k=Math.round(t/.033);for(let i=0;i<k;i++)step(.033);},snap(){for(let i=0;i<30;i++)camera(.033);hudt=ut=9;hol=1;frK='';draw(.033);},camera0:d=>{camera(d);cam.updateMatrixWorld();},zap,GL,punch,toggle,sc,begin,lobby,fire,A,B,THREE,VW,VR,pose,cam,sc,PU,ik:()=>ikMax,ik0:()=>{ikMax=0},cam,ren};if(self.__still){step(.01);draw(.01);}else requestAnimationFrame(frame);},e=>{$('goA').textContent='불러오기 실패';$('intro').textContent='로봇을 불러오지 못했어요. 새로고침해 주세요.';console.error(e);});
 

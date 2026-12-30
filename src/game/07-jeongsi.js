@@ -47,7 +47,7 @@ function pDraw(){if(!S.pz)return;const t=S.lt,m1=ss(PT.out,PT.out+.65,t)*(1-ss(P
      if(q===8||q===17||q===3||q===13||q===22||q===25){const w=r*1.28;pm.compose(pb,pq,ps.set(w,r*1.5,w));pRing.setMatrixAt(rn++,pm);}
      if(q===PN-1){const h=R0_*4.2;pm.compose(p0.copy(pb).addScaledVector(pd,h*.5),pq,ps.set(r*1.35,h,r*1.35));pTip.setMatrixAt(i,pm);}pa.copy(pb);}});
   pSeg.instanceMatrix.needsUpdate=pRing.instanceMatrix.needsUpdate=pTip.instanceMatrix.needsUpdate=true;}
- (DF.rb===CN?CJ.head:N.head).getWorldPosition(pH);if(DF.rb===CN)pH.y+=5;pd.set(0,7,5).transformDirection(DF.rb.root.matrixWorld);pH.addScaledVector(pd,8);if(S.miss)pH.set(0,148,4).applyMatrix4(pN);
+ (DF.rb===CN?CJ.head:DF.rb===DJ?DJ.head:N.head).getWorldPosition(pH);if(DF.rb===CN)pH.y+=5;pd.set(0,7,5).transformDirection(DF.rb.root.matrixWorld);pH.addScaledVector(pd,8);if(S.miss)pH.set(0,148,4).applyMatrix4(pN);
  const b=S.beam;glowSet(S.ch,b,1,null);beam.visible=false;beam2.visible=b>.01;if(b>.01){RV.emb.updateWorldMatrix(true,false);beam2.lookAt(pH);RV.emb.getWorldPosition(pa);const k=.35+.65*b,rc=cl((t-PT.fire)/(PT.hit-PT.fire),0,1);beam2.scale.set(k,k,Math.max(.01,(pa.distanceTo(pH)+(S.miss?900*ss(PT.hit,PT.hit+.3,t):0))*rc/BU/1000));}
  const h=(S.miss?0:1)*ss(PT.hit,PT.hit+.08,t)*(1-ss(PT.end,PT.end+.35,t));pG.visible=h>.01;if(h>.01){pG.position.copy(pH);pG.material.opacity=h*.92;pG.scale.setScalar(66+Math.random()*12+26*ss(PT.end-.3,PT.end+.2,t));if(t<PT.end&&Math.random()<.45)puff(pH.x,pH.y,pH.z,1,16,34,Math.random()<.5?0xffb27a:0xffe9d2,.6,.8);}}
 function pCam(d,sy){const t=S.lt,g=AT.side||1,w=Math.max(1,1.35/cam.aspect),hd=S.ohd||200,P=(x,y,z)=>loc(oC,x,y,z);let k=0,hide=0;

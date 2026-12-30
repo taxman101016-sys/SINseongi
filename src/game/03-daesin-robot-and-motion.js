@@ -2,6 +2,7 @@
 const K=1.27595,me=new THREE.Group(),bodyG=new THREE.Group();me.add(bodyG);sc.add(me);const N={};
 const S={x:0,z:0,y:0,vy:0,h:0,sp:0,turn:0,ph:0,amp:0,pw:1,fly:0,air:false,crouch:0,pt:9,pk:3,pq:0,hitP:0,view:0,lookY:0,lookP:0,idle:0,shake:0,lean:0,lz:false,lt:0,lc:1,ch:0,beam:0,wins:0,broken:0,mode:'title',bt:0,back:0,oz:false,og:0,ogt:0,pz:false,mz:false,att:1,ai:0,over:0,zm:1,fy:0,st:0,kx:0,kz:0,kn:0,down:0,rd:0,sh:0,shn:4,shc:0};
 const X3={x:0,z:-30,y:0,h:0,ph:0,amp:0,hp:500,st:0,down:0,kx:0,kz:0,kn:0,pk:3,pt:9,rd:0,ds:0,sh:0,v:0,aw:0,lw:0,crouch:0,back:0};
+const X4=Object.assign({},X3);
 const E={x:0,z:560,h:PI,ph:0,amp:0,hp:500,st:0,down:0,kx:0,kz:0,kn:0,rb:null};
 let PQL=1;const IN={f:0,t:0,run:false,fly:false};let shakeOn=true,EXB=1.1;
 function setup(g){const r=g.scene;r.updateMatrixWorld(true);r.traverse(o=>{if(o.name&&!N[o.name])N[o.name]=o;});
@@ -44,7 +45,7 @@ const GA={
  A:[{L:44,b:.6,p1:22,p0:-44,li:8,dr:2.2,bo:1.9,lo:.1,le:3,tw:8,sw:2.4,af:22,ab:20,ef:34,eb:16,az:4,of:.02},{L:52,b:.55,p1:20,p0:-50,li:15,dr:3.6,bo:2.3,lo:.1,le:9,tw:12,sw:1.8,af:24,ab:34,ef:78,eb:30,az:6,of:.0}],
  B:[{L:46,b:.6,p1:18,p0:-46,li:12,dr:2.8,bo:2.2,lo:.1,le:8,tw:10,sw:2.2,af:26,ab:30,ef:44,eb:14,az:5,of:-.02},{L:62,b:.43,p1:6,p0:-54,li:31,dr:3.2,bo:3.8,lo:.2,le:26,tw:15,sw:1.2,af:34,ab:68,ef:92,eb:20,az:12,of:-.085}]};
 const VW=86,VR=150,gq={};
-function gaitAt(R,v){const[a,b]=GA[R===B?'B':'A'],r=cl((v-VW)/(VR-VW),0,1);for(const k in a)gq[k]=mix(a[k],b[k],r);gq.r=r;gq.st=gq.L*Math.pow(cl(v/VW,0,1),.55);return gq;}
+function gaitAt(R,v){const[a,b]=GA[R===B||R===DJ?'B':'A'],r=cl((v-VW)/(VR-VW),0,1);for(const k in a)gq[k]=mix(a[k],b[k],r);gq.r=r;gq.st=gq.L*Math.pow(cl(v/VW,0,1),.55);return gq;}
 const cad=(R,v,t)=>{const g=gaitAt(R,v);return(g.st>.5?PI*v/g.st:0)+Math.abs(t)*4.2*(1-cl(v/40,0,1));};
 const FT=[0,0,0];
 function footAt(R,g,u,a){const k=a*cl(g.st/g.L,0,1),S2=2*g.st,T=S2*g.b,f0=T*.5+g.of*S2,f=R.foot;
@@ -68,9 +69,9 @@ function punchAt(R,q){const t=q.pt??9,p=PU[q.pk||0];PQ.on=t<PCD?1:0;PQ.yaw=PQ.le
  PQ.a=p.a;const base=p.h===undefined?0:R.py;for(let i=0;i<5;i++){const H=i===0&&!p.f?base:p.h[i]+(i===0&&R===B&&p.f?p.a?-12:-25:0),F=p.f?p.f[i]+(i===0&&R===B&&!p.a?-22:0):H;PQ.arm[i]=mix(mix(p.w[i],H,hh),F,f);}if(R===B&&(q.pk||0)===2){PQ.arm[0]-=16;PQ.arm[3]+=mix(0,22,hh);}PQ.mixIn=w*(1-b);PQ.yaw=g(p.yw,p.yh);PQ.lean=g(p.lw,p.lh);PQ.dip=g(p.dw,p.dh);PQ.z=p.z*ss(.08,p.t1,t)*(1-b);PQ.st=w*(1-ss(.62,.98,t));return PQ;}
 const HP=new THREE.Vector3(),EU=new THREE.Euler();
 /* 주먹을 짚을 때 어깨와 팔꿈치 관절을 조금 빼서 땅에 닿게 한다 */
-function armEx(R,m){const a=R===A?N.arm_group_R:R===B?RV.arms[1].a:CJ.uaN,e=R===A?N.elbow_axis_R:R===B?RV.arms[1].e:CJ.faN;if(R===CN&&!m&&!R.axm)return;if(!R.ax)R.ax=[a.position.clone(),e.position.clone(),a.parent.getWorldScale(new THREE.Vector3()).y,a.getWorldScale(new THREE.Vector3()).y];if(m===R.axm)return;R.axm=m;V.set(0,-m*.4/R.ax[2],0).applyQuaternion(a.quaternion);a.position.copy(R.ax[0]).add(V);e.position.copy(R.ax[1]);e.position.y-=m*.6/R.ax[3];}
+function armEx(R,m){const a=R===A?N.arm_group_R:R===B?RV.arms[1].a:R===DJ?DJ.J.ua[1]:CJ.uaN,e=R===A?N.elbow_axis_R:R===B?RV.arms[1].e:R===DJ?DJ.J.fa[1]:CJ.faN;if(R===CN&&!m&&!R.axm)return;if(!R.ax)R.ax=[a.position.clone(),e.position.clone(),a.parent.getWorldScale(new THREE.Vector3()).y,a.getWorldScale(new THREE.Vector3()).y];if(m===R.axm)return;R.axm=m;V.set(0,-m*.4/R.ax[2],0).applyQuaternion(a.quaternion);a.position.copy(R.ax[0]).add(V);e.position.copy(R.ax[1]);e.position.y-=m*.6/R.ax[3];}
 /* 착지 자세(도): 왼다리 앞에 딛기, 오른 무릎 꿇기, 오른 주먹 땅, 왼팔 들기 */
-const LD={A:{H:[134,66],Q:[130,148],an:[0,30],ab:[14,-28],le:24,bend:18,ro:15,ti:6,tw:-12,dy:-3.5,ex:4,a1:[-52,0,-6,-2],a0:[-22,0,122,-22],look:-36},B:{H:[134,66],Q:[130,148],an:[0,36],ab:[14,-28],le:24,bend:18,ro:15,ti:6,tw:-12,dy:-3,ex:5,a1:[-52,0,-6,-2],a0:[-22,0,122,-22],look:-36},C:{H:[112,58],Q:[118,138],an:[0,34],ab:[8,-20],le:26,bend:22,ro:15,ti:6,tw:-12,dy:-1,ex:16,a1:[-54,0,-4,-2],a0:[-22,0,112,-22],look:-38}};
+const LD={A:{H:[134,66],Q:[130,148],an:[0,30],ab:[14,-28],le:24,bend:18,ro:15,ti:6,tw:-12,dy:-3.5,ex:4,a1:[-52,0,-6,-2],a0:[-22,0,122,-22],look:-36},B:{H:[134,66],Q:[130,148],an:[0,36],ab:[14,-28],le:24,bend:18,ro:15,ti:6,tw:-12,dy:-3,ex:5,a1:[-52,0,-6,-2],a0:[-22,0,122,-22],look:-36},C:{H:[112,58],Q:[118,138],an:[0,34],ab:[8,-20],le:26,bend:22,ro:15,ti:6,tw:-12,dy:-1,ex:16,a1:[-54,0,-4,-2],a0:[-22,0,112,-22],look:-38},D:{H:[120,62],Q:[124,142],an:[0,34],ab:[8,-20],le:24,bend:18,ro:15,ti:6,tw:-12,dy:-1,ex:0,a1:[-52,0,-6,-2],a0:[-22,0,112,-22],look:-36}};
 function pose(R,q,d){const ld=(q.ld||0)*(1-(q.kn||0)),LP=LD[RKEY(R)];const A_=cl(q.amp,0,1),fl=q.fly*(1-(q.ld||0)),kn=q.kn||0,bk=q.back||0,gu=q.guard||0,v=Math.abs(q.sp),g=gaitAt(R,v),u0=((q.ph/(2*PI))%1+1)%1,sc=A_*(.35+.65*cl(g.st/g.L,0,1)),w0=Math.cos(2*PI*u0),pc=punchAt(R,q),pg=(1-A_)*(1-q.fly),sw_=(q.sh||0)*(1-q.fly)*(1-(q.kn||0)),sg=sw_*(1-A_);
  const free=(1-fl)*(1-kn),lean=q.lean+g.le*D*sc*free*(q.sp<0?-.3:1)+q.sp*.0007*fl*2-(q.hit||0)*.16+kn*.1-bk*.07+(q.or?q.or.le:0)+pc.lean+sw_*.1+LP.le*D*ld+(R.dl=damp(R.dl||0,q.ds?.17:0,q.ds?45:11,d))*(1-fl);
  const hipY=R.hip-1.1-pc.dip*(1-fl)-sg*17-g.dr*sc-g.bo*sc*Math.cos(4*PI*(u0-g.lo)),sway=g.sw*sc*Math.cos(2*PI*(u0-.3))*free,ow=q.or?q.or.w:0,k0=cl(Math.max(kn,q.cr||0,bk,ow,ld)*3,0,1);let low=1e9;
@@ -98,7 +99,7 @@ const lamp=new THREE.PointLight(0xffc24a,0,260,1.2);lamp.position.z=60;RV.emb.ad
 function side(){return 1;}
 function glowSet(ch,b,len,hit){RV.glow.Y.emissiveIntensity=ch*.45;RV.glow.GN.emissiveIntensity=ch*.45;RV.glow.CORE.emissiveIntensity=ch*2.4;h1.visible=ch>.01;h1.material.opacity=ch*.28+b*.3;h1.scale.setScalar(240+ch*90+b*110);lamp.intensity=ch*160+b*420;beam.visible=b>.01;const k=.3+.7*b;beam.scale.set(k,k,Math.max(.01,len/BU/1000));h2.visible=b>.1&&!!hit;if(hit){h2.position.copy(hit);h2.scale.setScalar(58+Math.random()*14);h2.material.opacity=b*.7;}}
 glowSet(0,0,1,null);const hitP=new THREE.Vector3();
-function laser(d){if(S.oz||S.pz||S.mz||S.wz)return;if(!S.lz){if(S.mode==='play')S.lc=S.rb===CN?S.rc/RG:Math.min(1,S.lc+d/LCT);S.ch=S.beam=0;S.back=damp(S.back,0,5,d);if(S.rb===B||S.glowOn){glowSet(0,0,1,null);S.glowOn=0;}return;}
+function laser(d){if(S.oz||S.pz||S.mz||S.sz||S.wz)return;if(!S.lz){if(S.mode==='play')S.lc=S.rb===CN?S.rc/RG:Math.min(1,S.lc+d/LCT);S.ch=S.beam=0;S.back=damp(S.back,0,5,d);if(S.rb===B||S.glowOn){glowSet(0,0,1,null);S.glowOn=0;}return;}
  const o=S.lt;S.lt+=d;const t=S.lt;S.glowOn=1;S.lc=0;S.back=ss(0,.75,t)*(1-ss(3.5,4.1,t));S.ch=ss(.25,1.3,t)*(1-ss(3.2,3.8,t));S.beam=ss(1.4,1.52,t)*(1-ss(3.1,3.35,t))*(1-.06*Math.sin(t*70));
  if(o<1.4&&t>=1.4){boom(.5,80,1.2,1500);S.shake=.45;S.lhit={};}
  let len=1500,hit=null;if(S.beam>.3){const fx=Math.sin(S.h),fz=Math.cos(S.h),y=S.y+122;const go=(x,z)=>{const a=x-S.x,b=z-S.z;return[a*fx+b*fz,Math.abs(a*fz-b*fx)];};
