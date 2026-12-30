@@ -99,7 +99,7 @@ const lamp=new THREE.PointLight(0xffc24a,0,260,1.2);lamp.position.z=60;RV.emb.ad
 function side(){return 1;}
 function glowSet(ch,b,len,hit){RV.glow.Y.emissiveIntensity=ch*.45;RV.glow.GN.emissiveIntensity=ch*.45;RV.glow.CORE.emissiveIntensity=ch*2.4;h1.visible=ch>.01;h1.material.opacity=ch*.28+b*.3;h1.scale.setScalar(240+ch*90+b*110);lamp.intensity=ch*160+b*420;beam.visible=b>.01;const k=.3+.7*b;beam.scale.set(k,k,Math.max(.01,len/BU/1000));h2.visible=b>.1&&!!hit;if(hit){h2.position.copy(hit);h2.scale.setScalar(58+Math.random()*14);h2.material.opacity=b*.7;}}
 glowSet(0,0,1,null);const hitP=new THREE.Vector3();
-function laser(d){if(S.oz||S.pz||S.mz||S.sz||S.wz)return;if(!S.lz){if(S.mode==='play')S.lc=S.rb===CN?S.rc/RG:Math.min(1,S.lc+d/LCT);S.ch=S.beam=0;S.back=damp(S.back,0,5,d);if(S.rb===B||S.glowOn){glowSet(0,0,1,null);S.glowOn=0;}return;}
+function laser(d){if(S.oz||S.pz||S.mz||S.sz||S.wz)return;if(!S.lz){if(S.mode==='play')S.lc=S.rb===CN?S.rc/RG:Math.min(1,S.lc+d/lct(S));S.ch=S.beam=0;S.back=damp(S.back,0,5,d);if(S.rb===B||S.glowOn){glowSet(0,0,1,null);S.glowOn=0;}return;}
  const o=S.lt;S.lt+=d;const t=S.lt;S.glowOn=1;S.lc=0;S.back=ss(0,.75,t)*(1-ss(3.5,4.1,t));S.ch=ss(.25,1.3,t)*(1-ss(3.2,3.8,t));S.beam=ss(1.4,1.52,t)*(1-ss(3.1,3.35,t))*(1-.06*Math.sin(t*70));
  if(o<1.4&&t>=1.4){boom(.5,80,1.2,1500);S.shake=.45;S.lhit={};}
  let len=1500,hit=null;if(S.beam>.3){const fx=Math.sin(S.h),fz=Math.cos(S.h),y=S.y+122;const go=(x,z)=>{const a=x-S.x,b=z-S.z;return[a*fx+b*fz,Math.abs(a*fz-b*fx)];};

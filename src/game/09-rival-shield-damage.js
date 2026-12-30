@@ -19,7 +19,7 @@ async function gloss(){let hd=null,buf=null;try{const b=atob(self.GLS),u=new Uin
  self.glossN=[ok,bad];}
 /* ───── 체력·피해량·방패 ───── */
 const RBK={A,B,C:CN,D:DJ},RKEY=R=>R===A?'A':R===B?'B':R===CN?'C':'D';
-let HPM=500;const PD={대신고:12,대성고:15,충남고:8,대전고:10},SD={오량:80,정시:70,모의:75},MISS=.3,SHN=4,SHC=7,LCT=20;
+let HPM=500;const PD={대신고:12,대성고:15,충남고:8,대전고:10},SD={오량:80,정시:70,모의:75},MISS=.3,SHN=4,SHC=7,LCT=20,lct=o=>o.rb===B?15:LCT;/* 필살기 충전 초. 대성고 정시만 15 */
 const fresh=(o,x,z,h)=>Object.assign(o,{x,z,h,y:0,vy:0,sp:0,v:0,turn:0,amp:0,hp:HPM,st:0,down:0,kx:0,kz:0,kn:0,tx:0,fl:0,pk:3,pt:9,pq:0,hitP:0,rd:0,og:0,ogt:0,lc:0,rc:0,rkc:0,rkt:9,rkq:0,plc:0,whc:0,wt:9,whh:0,pull:null,pl:0,sh:0,shn:SHN,shc:0,shOn:false,back:0,crouch:0,att:1,burst:0,cd:1.5,shT:0,ds:0,dc:0,dh:0,spT:1,lk:0,lkc:0,rt:0,seen:0,up:0,hk:0,lw:0,lt2:9,rq:0,aw:0,awu:0,atk:null,web:null,acd:0,combo:0,fc:0,fire:false,wantFire:false,nfire:false,aimP:null,gp:null,bul:0,wasDown:0,jmp:0,jk:false,swc:0,lzt:0});
 const foe=o=>o===S?E:S;
 /* 방패: 학교 마크 모양 그대로. 앞면이 +z */
@@ -73,7 +73,7 @@ function rival(d){if(S.net){netRival(d);return;}hookTurn(E,d);const cin=S.oz||S.
  if(E.down>0&&!S.ai){E.down-=d;if(E.down<=0){E.hp=HPM;E.down=0;say(`${E.rb.name} 로봇이 다시 일어났어`);}}
  const live=S.mode==='play'&&!cin&&!S.over&&E.down<=0;let mv=0;
  if(live&&!S.ai&&E.st<=0&&!S.lz&&S.y<60){E.h+=cl(wrap(Math.atan2(dx,dz)-E.h),-.8*d,.8*d);if(r<760&&r>175)mv=70;else if(r<90)mv=-34;}
- if(live&&S.ai)aiAwake(d,r);if(live&&S.ai&&!S.wz){const df=wrap(Math.atan2(dx,dz)-E.h),fr=Math.abs(df);E.h+=cl(df,-1.5*d,1.5*d);E.cd-=d;E.shT=Math.max(0,E.shT-d);E.rt=Math.max(0,E.rt-d);E.lc=E.rb===B||E.rb===DJ?Math.min(1,E.lc+d/LCT):E.rb===CN?E.rc/RG:0;if(E.rb===CN&&!(E.rkc>0)&&E.shT<=0&&E.burst<=0&&E.lk<=0&&r>86&&r<RK.range+20&&Math.random()<d*1.1)rkFire(E);
+ if(live&&S.ai)aiAwake(d,r);if(live&&S.ai&&!S.wz){const df=wrap(Math.atan2(dx,dz)-E.h),fr=Math.abs(df);E.h+=cl(df,-1.5*d,1.5*d);E.cd-=d;E.shT=Math.max(0,E.shT-d);E.rt=Math.max(0,E.rt-d);E.lc=E.rb===B||E.rb===DJ?Math.min(1,E.lc+d/lct(E)):E.rb===CN?E.rc/RG:0;if(E.rb===CN&&!(E.rkc>0)&&E.shT<=0&&E.burst<=0&&E.lk<=0&&r>86&&r<RK.range+20&&Math.random()<d*1.1)rkFire(E);
   /* 네가 주먹을 내면 가끔 방패를 든다. 연달아 맞고 있으면 더 자주 */
   if(S.pt<.12&&!E.seen){E.seen=1;if(r<150&&E.shc<=0&&E.burst<=0&&Math.random()<(E.lkc>.2?.5:.3))E.shT=.8+Math.random()*1.3;}else if(S.pt>.3)E.seen=0;
   const rdy=E.rb===A?E.og>=OG:E.lc>=1;if(rdy)E.spT-=d;else E.spT=.8+Math.random()*2;
