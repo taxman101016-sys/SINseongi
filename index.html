@@ -1142,7 +1142,8 @@ function rival(d){if(S.net){netRival(d);return;}hookTurn(E,d);const cin=S.oz||S.
  if(E.aw>0&&E.rb===DJ){mv=0;E.v=0;}
  shieldTick(E,d,live&&S.ai&&E.shT>0&&E.lk<=0&&!E.atk);
  if(!cin){E.x+=(Math.sin(E.h)*E.v+E.kx)*d;E.z+=(Math.cos(E.h)*E.v+E.kz)*d;E.kx*=Math.exp(-3*d);E.kz*=Math.exp(-3*d);const n=Math.hypot(E.x-S.x,E.z-S.z)||1;if(n<64&&(S.y||0)<135&&S.mode==='play'){E.x=S.x+(E.x-S.x)/n*64;E.z=S.z+(E.z-S.z)/n*64;}const R=Math.hypot(E.x,E.z);if(R>FR-60){E.x*=(FR-60)/R;E.z*=(FR-60)/R;}
-  if(!E.atk&&!E.web&&(E.vy||E.y>0)){E.vy-=(E.jmp?JP.g:78)*d;E.y+=E.vy*d;E.tx=E.jmp?0:-.22*cl(E.y/13,0,1);if(E.y<=0){if(E.jmp){E.jmp=0;swave(E);}E.y=E.vy=E.tx=E.up=0;puff(E.x,4,E.z,6,24,34);boom(.3,52,.4,420);}}}
+  if(djUp(E)){E.vy=Math.min(UPV,(TOP-E.y)*6,E.vy+(E.vy<0?900:520)*d);E.y=Math.min(TOP,E.y+E.vy*d);E.tx=E.jmp=0;}
+  else if(!E.atk&&!E.web&&(E.vy||E.y>0)){E.vy-=(E.jmp?JP.g:78)*d;E.y+=E.vy*d;E.tx=E.jmp||E.rb===DJ?0:-.22*cl(E.y/13,0,1);if(E.y<=0){if(E.jmp){E.jmp=0;swave(E);}E.y=E.vy=E.tx=E.up=0;puff(E.x,4,E.z,6,24,34);boom(.3,52,.4,420);}}}
  const eo=E.ph;if(!(E.ds>0)){E.v=damp(E.v,mv,4,d);E.amp=damp(E.amp,cl(Math.abs(E.v)/26,0,1),8,d);E.ph+=d*Math.sign(E.v||1)*cad(E.rb,Math.abs(E.v),0);}else E.ph+=d*9;if(!cin&&!(E.y>0)&&E.down<=0&&E.amp>.25&&Math.floor(eo/PI)!==Math.floor(E.ph/PI))stepS(SV*.75*E.amp/(1+Math.pow(r/260,2)));E.kn=damp(E.kn,E.down>0?1:0,E.down>0?3.4:2.4,d);if(!cin){E.back=damp(E.back,0,5,d);E.crouch=damp(E.crouch,0,6,d);}
  punchTick(E,d);place(E,d,{fly:E.fl||0,sp:E.ds>0?VR:E.v});hitTick(E);}
 
@@ -1242,7 +1243,7 @@ function step(d){unbend();time+=d;netTick(d);if(mt>0&&(mt-=d)<=0)$('msg').style.
  let nx=S.x+(Math.sin(S.h)*S.sp+S.kx)*d,nz=S.z+(Math.cos(S.h)*S.sp+S.kz)*d;S.kx*=Math.exp(-3*d);S.kz*=Math.exp(-3*d);if(cin){nx=S.x;nz=S.z;}
  if(S.y<135&&!cin){const dx=nx-E.x,dz=nz-E.z,r=Math.hypot(dx,dz)||1;if(r<66){nx=E.x+dx/r*66;nz=E.z+dz/r*66;S.sp*=.9;}}
  const R=Math.hypot(nx,nz);if(R>FR-40){nx*=(FR-40)/R;nz*=(FR-40)/R;if(P&&mt<=0)say('맵 끝이야. 돌아서 가자',1.4);}S.x=nx;S.z=nz;
- djJump();const up=P&&IN.fly&&S.rb!==DJ&&!S.atk&&!S.web&&!S.up&&!S.lz&&S.pw>0&&!(S.empty);if(up){S.vy=Math.min(UPV,(TOP-S.y)*6,S.vy+(S.vy<0?900:520)*d);if(S.y>TOP-3&&!S.top){S.top=1;say('최고 고도야. 여기선 주먹이 안 닿아',1.6);}S.pw=Math.max(0,S.pw-d/9);if(S.pw<=0){S.empty=true;say(`${S.rb===B?'망토':'날개'} 힘이 다 떨어졌어. 착지하면 다시 차`,2);}if(Math.random()<d*26){const a=S.h+PI,sg=Math.random()<.5?1:-1;puff(S.x+Math.sin(a)*18+Math.cos(S.h)*sg*34,S.y+70,S.z+Math.cos(a)*18-Math.sin(S.h)*sg*34,1,12,9,S.rb===A?0xbdf3ee:S.rb===B?0xffd9a0:0xffc27a,.7,.6);}}else if(S.air&&S.lz)S.vy=damp(S.vy,0,5,d);else if(S.atk||S.web)S.vy=0;else if(S.jmp&&!S.up)S.vy=Math.max(-600,S.vy-JP.g*d);else if(S.air||S.up)S.vy=Math.max(-340,S.vy-(S.up&&S.y<40?78:GR)*d);if(S.vy>0&&S.y<=0&&S.up)S.air=true;S.tx=S.up&&!cin?-.22*cl(S.y/13,0,1):cin?S.tx:0;
+ djJump();const up=P&&IN.fly&&S.rb!==DJ&&!S.atk&&!S.web&&!S.up&&!S.lz&&S.pw>0&&!(S.empty);if(up){S.vy=Math.min(UPV,(TOP-S.y)*6,S.vy+(S.vy<0?900:520)*d);if(S.y>TOP-3&&!S.top){S.top=1;say('최고 고도야. 여기선 주먹이 안 닿아',1.6);}S.pw=Math.max(0,S.pw-d/9);if(S.pw<=0){S.empty=true;say(`${S.rb===B?'망토':'날개'} 힘이 다 떨어졌어. 착지하면 다시 차`,2);}if(Math.random()<d*26){const a=S.h+PI,sg=Math.random()<.5?1:-1;puff(S.x+Math.sin(a)*18+Math.cos(S.h)*sg*34,S.y+70,S.z+Math.cos(a)*18-Math.sin(S.h)*sg*34,1,12,9,S.rb===A?0xbdf3ee:S.rb===B?0xffd9a0:0xffc27a,.7,.6);}}else if(djUp(S))S.vy=Math.min(UPV,(TOP-S.y)*6,S.vy+(S.vy<0?900:520)*d);else if(S.air&&S.lz)S.vy=damp(S.vy,0,5,d);else if(S.atk||S.web)S.vy=0;else if(S.jmp&&!S.up)S.vy=Math.max(-600,S.vy-JP.g*d);else if(S.air||S.up)S.vy=Math.max(-340,S.vy-(S.up&&S.y<40?78:GR)*d);if(S.vy>0&&S.y<=0&&S.up)S.air=true;S.tx=S.up&&!cin?-.22*cl(S.y/13,0,1):cin?S.tx:0;
  if(!IN.fly&&S.pw>.25)S.empty=false;if(cin)S.vy=0;S.y+=S.vy*d;if(S.y>TOP){S.y=TOP;S.vy=Math.min(0,S.vy);}if(S.y<=0)S.top=0;
  if(cin)S.air=false;else if(S.y<=0){if(S.air&&S.vy<-6){if(S.vy<-60){wreck(S.x,S.z,48,0,0,60);trample(S.x,S.z,80);}const k=cl(-S.vy/190,.25,1);if(S.vy<-60&&!S.up&&!S.jmp){S.lt2=0;S.sp*=.2;S.cv=0;S.lw=Math.max(S.lw,.8);const a=S.h;for(let i=0;i<14;i++){const q=i/14*2*PI;puff(S.x+Math.sin(q)*34,4,S.z+Math.cos(q)*34,1,10,30,0xcdbb98,1.1,.7);}boom(.5,38,1,300);}else S.cv=k;S.shake=Math.max(S.shake,.42*k);boom(.55*k+.1,46,.8,420);puff(S.x,4,S.z,12,40,46*k+14);}if(S.jmp){S.jmp=0;S.cv=.9;swave(S);}S.y=0;S.vy=0;S.up=0;S.tx=0;S.air=false;S.pw=Math.min(1,S.pw+d/4);}else S.air=true;
  /* 착지 자세: 떨어지는 동안 미리 접고, 닿으면 잠깐 버틴 다음 일어난다 */
@@ -1689,6 +1690,8 @@ new GLTFLoader().parse(buf.buffer,'',async g=>{setup(g);await gloss();await cnLo
 
 /* ═════ 대전고: 점프 충격파, 필살기 '삭발', 각성 '총집합 레이저' ═════ */
 const JP={v:500,g:833},/* 약 150m를 1.2초에 뛰었다 내려온다 */SW={dmg:40,r:100,cd:4},SZ={dmg:30,p:[1,.75,.5,.25],range:250,fire:[2.5,3,3.5,4],fly:.2,up:1,fall:4.5,land:5.3,end:6.2,high:200},LZ={dur:25,every:.3,dmg:8,r:13,w:18};
+/* 레이저를 쓰는 동안에는 최고 고도에 떠 있는다 */
+const djUp=o=>o.rb===DJ&&o.aw>0&&o.down<=0&&!S.lz&&!S.over;
 const djOwn=()=>S.rb===DJ?S:E.rb===DJ?E:(S.mode==='title'||S.mode==='pick')?X4:null;
 const djGlow=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false,side:THREE.DoubleSide});
 const djCyl=new THREE.CylinderGeometry(1,1,1,18,1,true);djCyl.rotateX(PI/2);djCyl.translate(0,0,.5);
@@ -1707,8 +1710,8 @@ function djJump(){const k=!!IN.fly;if(S.rb===DJ){if(k&&!S.jk&&S.mode==='play'&&!
 /* 상대를 띄우는 바람 기둥 */
 const szWind=[[30,0x9fd8ff,.22],[44,0xffffff,.1]].map(([r,c,op])=>{const m=new THREE.Mesh(djCyl,djGlow(c,op));m.rotation.x=-PI/2;m.visible=false;m.frustumCulled=false;m.userData={r,op};sc.add(m);return m;});
 const szRay=[0,1,2,3].map(djRay),muz=[0,1,2,3].map(()=>new THREE.Vector3()),szT=new THREE.Vector3();
-function djFire(){const r=Math.hypot(E.x-S.x,E.z-S.z);if(E.down>0){say('상대가 일어나면 쏘자',1.4);return;}if(S.y>2){say('착지하고 쏘자',1.2);return;}if(S.net&&E.y>2){say('상대가 땅에 내려오면 쏘자',1.4);return;}if(r>SZ.range){say(`${E.rb.name} 로봇한테 더 가까이 가자`,1.4);return;}djStart(S);}
-function djStart(o){cineOn(o,'삭발','#146a94');S.sz=true;S.miss=false;S.szm=S.szf||SZ.p.map(p=>Math.random()<p?1:0);S.szf=null;o.lc=0;DF.y=0;o.jmp=DF.jmp=0;boom(.3,80,.7,1000);if(S.net&&o===S)nev('s','z',0,r1(S.x),r1(S.z),r1(E.x),r1(E.z),S.szm.join(''));}
+function djFire(){const r=Math.hypot(E.x-S.x,E.z-S.z);if(E.down>0){say('상대가 일어나면 쏘자',1.4);return;}if(S.y>2&&!(S.aw>0)){say('착지하고 쏘자',1.2);return;}if(S.net&&E.y>2){say('상대가 땅에 내려오면 쏘자',1.4);return;}if(r>SZ.range){say(`${E.rb.name} 로봇한테 더 가까이 가자`,1.4);return;}djStart(S);}
+function djStart(o){cineOn(o,'삭발','#146a94');S.sz=true;S.miss=false;S.szm=S.szf||SZ.p.map(p=>Math.random()<p?1:0);S.szf=null;o.lc=0;o.y=0;DF.y=0;o.jmp=DF.jmp=0;boom(.3,80,.7,1000);if(S.net&&o===S)nev('s','z',0,r1(S.x),r1(S.z),r1(E.x),r1(E.z),S.szm.join(''));}
 function sakTick(d){if(!S.sz)return;const o=S.lt;S.lt+=d;const t=S.lt,at=k=>o<k&&t>=k;AT.h=AT.oh+AT.od*ss(0,.35,t);AT.lc=0;DF.h=AT.oa+PI;
  const c=$('cut');c.style.opacity=ss(.15,.3,t)*(1-ss(.8,.98,t));c.style.transform=`skewX(-9deg) translateX(${(1-ss(.15,.4,t))*-60}px)`;
  if(at(.3))rise();

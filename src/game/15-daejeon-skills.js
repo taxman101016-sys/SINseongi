@@ -1,5 +1,7 @@
 /* ═════ 대전고: 점프 충격파, 필살기 '삭발', 각성 '총집합 레이저' ═════ */
 const JP={v:500,g:833},/* 약 150m를 1.2초에 뛰었다 내려온다 */SW={dmg:40,r:100,cd:4},SZ={dmg:30,p:[1,.75,.5,.25],range:250,fire:[2.5,3,3.5,4],fly:.2,up:1,fall:4.5,land:5.3,end:6.2,high:200},LZ={dur:25,every:.3,dmg:8,r:13,w:18};
+/* 레이저를 쓰는 동안에는 최고 고도에 떠 있는다 */
+const djUp=o=>o.rb===DJ&&o.aw>0&&o.down<=0&&!S.lz&&!S.over;
 const djOwn=()=>S.rb===DJ?S:E.rb===DJ?E:(S.mode==='title'||S.mode==='pick')?X4:null;
 const djGlow=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false,side:THREE.DoubleSide});
 const djCyl=new THREE.CylinderGeometry(1,1,1,18,1,true);djCyl.rotateX(PI/2);djCyl.translate(0,0,.5);
@@ -18,8 +20,8 @@ function djJump(){const k=!!IN.fly;if(S.rb===DJ){if(k&&!S.jk&&S.mode==='play'&&!
 /* 상대를 띄우는 바람 기둥 */
 const szWind=[[30,0x9fd8ff,.22],[44,0xffffff,.1]].map(([r,c,op])=>{const m=new THREE.Mesh(djCyl,djGlow(c,op));m.rotation.x=-PI/2;m.visible=false;m.frustumCulled=false;m.userData={r,op};sc.add(m);return m;});
 const szRay=[0,1,2,3].map(djRay),muz=[0,1,2,3].map(()=>new THREE.Vector3()),szT=new THREE.Vector3();
-function djFire(){const r=Math.hypot(E.x-S.x,E.z-S.z);if(E.down>0){say('상대가 일어나면 쏘자',1.4);return;}if(S.y>2){say('착지하고 쏘자',1.2);return;}if(S.net&&E.y>2){say('상대가 땅에 내려오면 쏘자',1.4);return;}if(r>SZ.range){say(`${E.rb.name} 로봇한테 더 가까이 가자`,1.4);return;}djStart(S);}
-function djStart(o){cineOn(o,'삭발','#146a94');S.sz=true;S.miss=false;S.szm=S.szf||SZ.p.map(p=>Math.random()<p?1:0);S.szf=null;o.lc=0;DF.y=0;o.jmp=DF.jmp=0;boom(.3,80,.7,1000);if(S.net&&o===S)nev('s','z',0,r1(S.x),r1(S.z),r1(E.x),r1(E.z),S.szm.join(''));}
+function djFire(){const r=Math.hypot(E.x-S.x,E.z-S.z);if(E.down>0){say('상대가 일어나면 쏘자',1.4);return;}if(S.y>2&&!(S.aw>0)){say('착지하고 쏘자',1.2);return;}if(S.net&&E.y>2){say('상대가 땅에 내려오면 쏘자',1.4);return;}if(r>SZ.range){say(`${E.rb.name} 로봇한테 더 가까이 가자`,1.4);return;}djStart(S);}
+function djStart(o){cineOn(o,'삭발','#146a94');S.sz=true;S.miss=false;S.szm=S.szf||SZ.p.map(p=>Math.random()<p?1:0);S.szf=null;o.lc=0;o.y=0;DF.y=0;o.jmp=DF.jmp=0;boom(.3,80,.7,1000);if(S.net&&o===S)nev('s','z',0,r1(S.x),r1(S.z),r1(E.x),r1(E.z),S.szm.join(''));}
 function sakTick(d){if(!S.sz)return;const o=S.lt;S.lt+=d;const t=S.lt,at=k=>o<k&&t>=k;AT.h=AT.oh+AT.od*ss(0,.35,t);AT.lc=0;DF.h=AT.oa+PI;
  const c=$('cut');c.style.opacity=ss(.15,.3,t)*(1-ss(.8,.98,t));c.style.transform=`skewX(-9deg) translateX(${(1-ss(.15,.4,t))*-60}px)`;
  if(at(.3))rise();
