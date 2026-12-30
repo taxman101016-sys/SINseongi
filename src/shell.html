@@ -18,8 +18,8 @@
 <script>(()=>{const ALL=@@files@@,F=ALL.filter(f=>!f[1].includes('.mp3')),LATER=ALL.filter(f=>f[1].includes('.mp3')).sort((a,b)=>a[2]-b[2]),all=F.reduce((a,f)=>a+f[2],0),$=i=>document.getElementById(i);let got=0;
 const show=()=>{const p=Math.min(100,Math.round(got/all*100));$('bootbar').firstChild.style.width=p+'%';$('boottxt').textContent=p<100?'불러오는 중 '+p+'%':'로봇 조립 중…';};
 const fail=()=>{$('boottxt').textContent='불러오지 못했어. 인터넷을 확인해줘.';$('bootre').hidden=false;};
-async function get([key,url,size,head],again,count=1){let n=0;try{const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);const rd=r.body.getReader(),part=[];for(;;){const{done,value}=await rd.read();if(done)break;part.push(value);n+=value.length;if(count){got+=value.length;show();}}
- const u=new Uint8Array(await new Blob(part).arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));self[key]=head+btoa(s);}catch(e){if(count)got-=n;if(again)return get([key,url,size,head],again-1,count);throw e;}}
+async function get([key,url,size,head],again,count=1){let n=0,t=0;const stop=new AbortController(),wait=()=>{clearTimeout(t);t=setTimeout(()=>stop.abort(),30000);};/* 30초 동안 아무것도 안 오면 끊고 다시 받는다 */try{wait();const r=await fetch(url,{signal:stop.signal});if(!r.ok)throw new Error(url+' '+r.status);const rd=r.body.getReader(),part=[];for(;;){const{done,value}=await rd.read();if(done)break;wait();part.push(value);n+=value.length;if(count){got+=value.length;show();}}
+ const u=new Uint8Array(await new Blob(part).arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));self[key]=head+btoa(s);clearTimeout(t);}catch(e){clearTimeout(t);if(count)got-=n;if(again)return get([key,url,size,head],again-1,count);throw e;}}
 self.LOAD=Promise.all(F.map(f=>get(f,2))).catch(e=>{fail();throw e;});
 /* 소리는 화면이 뜬 다음에 작은 것부터 하나씩 받는다 */
 self.BOOTED=()=>{$('boot').remove();(async()=>{for(const f of LATER){try{await get(f,2,0);self.SOUND&&self.SOUND();}catch(e){}}})();};

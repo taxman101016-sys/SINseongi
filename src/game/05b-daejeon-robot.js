@@ -34,7 +34,18 @@ function djBuild(g){const r=g.scene;r.updateMatrixWorld(true);const N_={};r.trav
  const seen=new Set();base.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;const m=o.material;if(seen.has(m)||m.isMeshBasicMaterial)return;seen.add(m);if(m.name==='흰 갑옷')m.color.multiplyScalar(.86);m.envMap=envT;m.envMapIntensity=.85;GM.set('dj'+m.uuid,m);});
  for(const c of [...base.children])djS.add(c);
  Object.assign(DJ,{tor,head,hatch,hole,marks});seat(DJ);}
-function djLoad(){return new Promise((res,rej)=>{const s=atob(self.DJG),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);self.DJG='';new GLTFLoader().parse(u.buffer,'',g=>{try{djBuild(g);res();}catch(e){rej(e);}},rej);});}
+/* build.mjs 의 packModel 로 줄인 모델을 원래 GLB 모양으로 되돌린다 */
+function unpackModel(u){const hl=new DataView(u.buffer).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(u.subarray(4,4+hl))),js=new TextEncoder().encode(JSON.stringify(H.j)),jl=js.length+3&~3,bl=H.len+3&~3;
+ const out=new Uint8Array(28+jl+bl),V=new DataView(out.buffer),base=28+jl;[0x46546c67,2,out.length,jl,0x4e4f534a].forEach((x,i)=>V.setUint32(i*4,x,true));out.fill(32,20,20+jl);out.set(js,20);V.setUint32(20+jl,bl,true);V.setUint32(24+jl,0x004e4942,true);
+ let p=4+hl;for(const e of H.acc){const{k,n,size,stride}=e,at=base+e.at;
+  if(k==='p'){const m=n*3;for(let q=0;q<3;q++){let x=0;const lo=e.lo[q],r=(e.hi[q]-lo)/65535;for(let i=0;i<n;i++){const t=q*n+i;x=x+(u[p+t]|u[p+m+t]<<8)&65535;V.setFloat32(at+i*stride+q*4,lo+x*r,true);}}p+=m*2;}
+  else if(k==='n'){for(let i=0;i<n;i++){const a=u[p+i]<<24>>24,b=u[p+n+i]<<24>>24,c=u[p+2*n+i]<<24>>24,l=Math.hypot(a,b,c)||1,o=at+i*stride;V.setFloat32(o,a/l,true);V.setFloat32(o+4,b/l,true);V.setFloat32(o+8,c/l,true);}p+=n*3;}
+  else if(k==='i'){let x=0;for(let i=0;i<n;i++){x=x+(u[p+i]|u[p+n+i]<<8)&65535;V.setUint16(at+i*stride,x,true);}p+=n*2;}
+  else{for(let i=0;i<n;i++)out.set(u.subarray(p+i*size,p+(i+1)*size),at+i*stride);p+=n*size;}}
+ return out;}
+async function djLoad(){const s=atob(self.DJG),z=new Uint8Array(s.length);for(let i=0;i<s.length;i++)z[i]=s.charCodeAt(i);self.DJG='';
+ const u=unpackModel(new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()));
+ return new Promise((res,rej)=>{new GLTFLoader().parse(u.buffer,'',g=>{try{djBuild(g);res();}catch(e){rej(e);}},rej);});}
 /* 가슴 문 열기 */
 function djHatch(k){if(!DJ.hatch)return;DJ.hatch.rotation.x=-1.9*k;DJ.hole.visible=k>.02;}
 /* 가슴 문양만 따로 모은 것. 가운데가 원점, 크기는 모델 한 칸 단위 */
