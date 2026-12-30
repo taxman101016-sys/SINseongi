@@ -57,7 +57,7 @@ function netEvents(){while(NT.q.length){const e=NT.q[0],k=e[2];if(nn(e[1],0,1e6)
   else if(k==='r'){const v=e[3];if(v===4){rkCharge(S);say(`로켓 명중! ${RK.dmg}`,.8);}else if(v===1){charge(S);say(`명중! ${PD[S.rb.name]}`,.7);}else say(v===3?'상대 방패를 뚫었어!':'상대가 방패로 막았어',v===3?1.5:.9);}
   else if(k==='p'){if(S.lz||S.down>0)continue;const fx=nn(e[3],-1,1),fz=nn(e[4],-1,1);Object.assign(S,{kx:fx*330,kz:fz*330,st:.5,lk:.4,pt:9,pq:0});puff(S.x-fx*30,92,S.z-fz*30,7,18,34,0xffffff,.5,.85);boom(.55,56,.6,1100);S.shake=Math.max(S.shake,.34);say('밀렸어!',.8);}}}
 /* 상대 로봇 움직이기 */
-function netRival(d){const cin=S.oz||S.pz||S.mz||S.sz||S.wz,r=NT.r,g=r&&NT.rp&&!NT.lost;E.st=Math.max(0,E.st-d);E.rd=Math.max(0,E.rd-d);E.bk=Math.max(0,(E.bk||0)-d*4);E.hold=Math.max(0,(E.hold||0)-d);let fl=0,ln=0;
+function netRival(d){const cin=S.oz||S.pz||S.mz||S.sz||S.wz,r=NT.r,g=r&&NT.rp&&!NT.lost;E.st=Math.max(0,E.st-d);/* 경직 시간도 여기서 줄인다. 안 줄이면 한 번 맞은 상대의 레이저·기관총이 안 보인다 */E.lk=Math.max(0,(E.lk||0)-d);E.lkc=Math.max(0,(E.lkc||0)-d);E.rd=Math.max(0,E.rd-d);E.bk=Math.max(0,(E.bk||0)-d*4);E.hold=Math.max(0,(E.hold||0)-d);let fl=0,ln=0;
  if(g)E.hp=cin?Math.min(E.hp,r.hp):r.hp;
  E.web=g&&r.web&&!cin?E.web||{t:1,side:1,age:0}:null;
  if(g&&!cin&&S.mode!=='vs'){const a=Math.min(.3,time-r.at);
