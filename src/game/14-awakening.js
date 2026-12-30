@@ -1,7 +1,7 @@
 /* ───── 각성: X로 한 전투에 한 번, 컷신 5초 뒤 30초 동안 ─────
-   대신고: 손이 들어가고 기관총. X를 누르고 있으면 초당 8발 유도탄(사정거리 있음), 한 발 3
+   대신고: 손이 들어가고 기관총. X를 한 번 누르면 5초 동안 초당 8발 유도탄(사정거리 있음), 한 발 3
    대성고: 손등 일본도. X로 참격 → 참격 → 강 참격(35). 상대가 떠 있으면 거미줄처럼 걸고 따라다니며 벤다. 공중 타격은 2 적다 */
-const AW={dur:30,cine:5,rate:8,dmg:3,speed:850,range:900,turn:6,spread:.008,cd:.75,spd:1.27,slash:20,slash3:35,airCut:2,hook:1000,web:2.4};
+const AW={burst:5,dur:30,cine:5,rate:8,dmg:3,speed:850,range:900,turn:6,spread:.008,cd:.75,spd:1.27,slash:20,slash3:35,airCut:2,hook:1000,web:2.4};
 const av=(x,y,z)=>new THREE.Vector3(x,y,z),aq=new THREE.Quaternion(),am=new THREE.Matrix4();
 const awBusy=()=>S.oz||S.pz||S.mz||S.sz||S.wz;
 /* 무기 */
@@ -107,22 +107,22 @@ function takeSlash(T,n,fx,fz,push,bl){if(bl){T.shn--;T.bk=1;T.kx=fx*40;T.kz=fz*4
 /* 각성 시작 */
 function canAwaken(o){return !o.awu&&!(o.aw>0)&&o.down<=0&&!awBusy()&&!S.lz&&!S.over&&!((o.y||0)>2);}
 function awaken(o){if(S.mode!=='play')return;if(o.awu){if(o===S)say('각성은 한 전투에 한 번만 쓸 수 있어',1.4);return;}if(!canAwaken(o)){if(o===S)say('땅에 서 있을 때 각성할 수 있어',1.2);return;}wStart(o);if(S.net&&o===S)netSp('w');}
-function wStart(o){const fy=foe(o).y||0;o.awu=1;awNew=true;AT=o;DF=foe(o);S.wz=true;S.lz=true;S.lt=0;for(const p of[S,E]){Object.assign(p,{sp:0,v:0,turn:0,pt:9,pq:0,rd:0,kx:0,kz:0,vy:0,crouch:0,burst:0,shT:0,ds:0,st:0,sh:0,shOn:false,atk:null,web:null,y:0});p.rb.shield.visible=false;}DF.y=fy;S.air=false;S.up=0;mt=.01;
+function wStart(o){const fy=foe(o).y||0;o.awu=1;o.gunT=0;awNew=true;AT=o;DF=foe(o);S.wz=true;S.lz=true;S.lt=0;for(const p of[S,E]){Object.assign(p,{sp:0,v:0,turn:0,pt:9,pq:0,rd:0,kx:0,kz:0,vy:0,crouch:0,burst:0,shT:0,ds:0,st:0,sh:0,shOn:false,atk:null,web:null,y:0});p.rb.shield.visible=false;}DF.y=fy;S.air=false;S.up=0;mt=.01;
  const r=Math.atan2(DF.x-o.x,DF.z-o.z);o.h=r;const c=$('cut');c.textContent='각성';c.style.webkitTextStrokeColor=o.rb===A?'#0b3a29':o.rb===B?'#5a0f0c':o.rb===CN?'#0b2f7d':'#146a94';document.body.classList.add('cine');boom(.3,60,1,400);rise();}
 function wEnd(){S.wz=false;document.body.classList.remove('cine');rays.visible=false;$('cut').style.opacity=0;showR();for(const w of SPEAR)if(w)w.visible=false;}
-function awOff(o){o.aw=0;o.atk=null;o.web=null;o.pull=null;if(o.rb===CN)return;if(o.rb===DJ){bigOff(bigOf(o));return;}if(o.rb===A){hands(1);for(const g of GUN)if(g)g.visible=false;}else{kat(0);for(const c of CABLE)c.visible=false;}}
+function awOff(o){o.aw=0;o.gunT=0;o.atk=null;o.web=null;o.pull=null;if(o.rb===CN)return;if(o.rb===DJ){bigOff(bigOf(o));return;}if(o.rb===A){hands(1);for(const g of GUN)if(g)g.visible=false;}else{kat(0);for(const c of CABLE)c.visible=false;}}
 function awClear(){wEnd();hands(1);kat(0);for(const g of GUN)if(g)g.visible=false;for(const c of CABLE)c.visible=false;for(const s of SHOTS){s.t=-1;s.m.visible=false;}for(const f of FLASH)f.visible=false;for(const a of ARCS)a.m.visible=false;}
 /* 매 순간: 컷신 진행, 남은 시간, 연사 */
 function awTick(d){
  if(S.wz){const o=S.lt;S.lt+=d;const t=S.lt,at=k=>o<k&&t>=k;if(AT.rb===A){if(at(1)){boom(.4,80,.5,900);S.shake=.25;}if(at(1.9))boom(.5,55,.7,700);if(at(2.6))rise();if(t>3.5&&t<4.9){S.shake=Math.max(S.shake,.16);if(Math.floor(o*8)!==Math.floor(t*8))boom(.25,150,.1,2200);}}else if(AT.rb===CN){if(at(.1))boom(.3,60,.8,500);for(const k of[1.2,1.82,2.44])if(at(k)||at(k+.13)){boom(.5,170,.35,3000);S.shake=.3;const j=[['tor',.95,.5,.1],['pad',.35,.35,0],['sh',.75,-1.2,.1]][k===1.2?0:k===1.82?1:2],s=o<k&&t>=k?1:-1;c0.set(j[1]*s,j[2],j[3]);CJ[j[0]==='tor'?'tor':j[0]+(s>0?'P':'N')].localToWorld(c0);puff(c0.x,c0.y,c0.z,7,9,34,0xe8f0ff,.45,.95);}if(at(3))rise();if(at(3.2)||at(3.5)){boom(.45,380,.2,4000);S.shake=.25;}if(at(3.8)){boom(.6,50,1,500);S.shake=.35;}}else if(AT.rb===DJ){if(at(.25))rise();for(const k of[1.6,2.02,2.44,2.86])if(at(k+.45)){boom(.55,120+k*30,.3,2400);S.shake=.28;}if(at(3.9))rise();if(at(4.6)){boom(.6,50,1,500);S.shake=.35;}}else{if(at(.8))boom(.3,200,.4,1500);if(at(1.7)||at(1.95)||at(2.2))boom(.3,140,.2,1800);if(at(2.6)){boom(.6,90,.8,1400);S.shake=.4;}if(at(3.15)){boom(.5,260,.6,2200);S.shake=.3;}if(at(4)){boom(.6,50,1,500);S.shake=.35;}}
-   if(t>=AW.cine){const w=AT;wEnd();S.lz=false;S.lt=0;S.vj=1;w.aw=w.rb===DJ?LZ.dur:AW.dur;w.combo=0;w.acd=.3;w.fc=0;w.plc=PLT.first;w.whc=.4;w.wt=9;w.pull=null;if(w===S)say(S.rb===DJ?(coarse?'발사 버튼을 누르고 있으면 레이저가 나가':`${KY('aw')}를 누르고 있으면 레이저. 마우스를 누른 채 움직여 조준해`):S.rb===CN?'가까이 가면 사슬이 알아서 때려. 10초마다 상대를 끌어와':S.rb===A?(coarse?'사격 버튼을 누르고 있으면 유도탄이 나가':`${KY('aw')}를 누르고 있으면 유도탄. 마우스를 누른 채 움직여 조준해`):(coarse?'참격 버튼을 눌러':`${KY('aw')}로 참격! 세 번째는 강타`),3.4);else say(`${w.rb.name} 로봇이 각성했어`,2);}return;}
+   if(t>=AW.cine){const w=AT;wEnd();S.lz=false;S.lt=0;S.vj=1;w.aw=w.rb===DJ?LZ.dur:AW.dur;w.combo=0;w.acd=.3;w.fc=0;w.plc=PLT.first;w.whc=.4;w.wt=9;w.pull=null;if(w===S)say(S.rb===DJ?(coarse?'발사 버튼을 누르고 있으면 레이저가 나가':`${KY('aw')}를 누르고 있으면 레이저. 마우스를 누른 채 움직여 조준해`):S.rb===CN?'가까이 가면 사슬이 알아서 때려. 10초마다 상대를 끌어와':S.rb===A?(coarse?'사격 버튼을 한 번 누르면 5초 동안 유도탄이 나가':`${KY('aw')}를 한 번 누르면 5초 동안 유도탄. 마우스를 누른 채 움직여 조준해`):(coarse?'참격 버튼을 눌러':`${KY('aw')}로 참격! 세 번째는 강타`),3.4);else say(`${w.rb.name} 로봇이 각성했어`,2);}return;}
  const live=S.mode==='play'&&!S.over&&!awBusy()&&!S.lz;
  for(const o of[S,E]){o.acd=Math.max(0,(o.acd||0)-d);
   /* 연습에서는 한 판이 끝나고 상대가 일어나면 다시 쓸 수 있다 */if(!S.ai&&!S.net){if(E.down>0)S.wasDown=1;else if(S.wasDown){S.wasDown=0;S.awu=0;}}
   if(!(o.aw>0))continue;if(o.down>0){awOff(o);continue;}if(live){o.aw-=d;if(o.aw<=0){awOff(o);if(o===S)say('각성이 끝났어',1.6);continue;}}
   if(o.rb===CN){cnTick(o,d,live);pullTick(o,d,live);continue;}
   if(o.rb===DJ){o.fire=live&&o.lk<=0&&o.hp>0&&(o===S?IN.aw:S.net?!!o.nfire:!!o.wantFire);if(o.fire&&o===S)o.aimP=aimFor(S);beamTick(o,d);}
-  if(o.rb===A){o.fire=live&&o.lk<=0&&o.hp>0&&(o===S?IN.aw:S.net?!!o.nfire:!!o.wantFire);if(o.fire){if(o===S)o.aimP=aimFor(S);o.fc=(o.fc||0)-d;if(o.fc<=0){o.fc=Math.max(o.fc+1/AW.rate,0);if(o.aimP)shoot(o,o.aimP,!(S.net&&o===E));}}else o.fc=Math.min(o.fc||0,0)<0?0:Math.max(0,(o.fc||0)-d);}}
+  if(o.rb===A){if(o===S&&live)o.gunT=Math.max(0,(o.gunT||0)-d);o.fire=live&&o.lk<=0&&o.hp>0&&(o===S?o.gunT>0:S.net?!!o.nfire:!!o.wantFire);if(o.fire){if(o===S)o.aimP=aimFor(S);o.fc=(o.fc||0)-d;if(o.fc<=0){o.fc=Math.max(o.fc+1/AW.rate,0);if(o.aimP)shoot(o,o.aimP,!(S.net&&o===E));}}else o.fc=Math.min(o.fc||0,0)<0?0:Math.max(0,(o.fc||0)-d);}}
  aimTick(d);shotsTick(d);}
 function webLine(o,g,n){const T=foe(o),first=n>1?0:(o.web&&o.web.side<0?1:0);rv.updateMatrixWorld(true);for(const c of CABLE)c.visible=false;
  for(let i=0;i<n;i++){const j=n>1?i:first,c=CABLE[j];RV.arms[j].h.getWorldPosition(c.position);const tg=av(T.x,(T.y||0)+90,T.z),len=tg.distanceTo(c.position);c.lookAt(tg);c.scale.set(2.4,2.4,Math.max(1,len*g));c.visible=true;}}

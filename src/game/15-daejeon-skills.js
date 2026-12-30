@@ -1,5 +1,5 @@
 /* ═════ 대전고: 점프 충격파, 필살기 '삭발', 각성 '총집합 레이저' ═════ */
-const JP={v:500,g:833},/* 약 150m를 1.2초에 뛰었다 내려온다 */SW={dmg:40,r:100,cd:4},SZ={dmg:30,p:[1,.75,.5,.25],range:250,fire:[2.5,3,3.5,4],fly:.2,up:1,fall:4.5,land:5.3,end:6.2,high:200},LZ={dur:25,every:.3,dmg:8,r:13,w:18};
+const JP={v:500,g:833},/* 약 150m를 1.2초에 뛰었다 내려온다 */SW={dmg:40,r:100,cd:4},SZ={dmg:30,p:[1,.75,.5,.25],range:250,fire:[2.5,3,3.5,4],fly:.2,up:1,fall:4.5,land:5.3,end:6.2,high:200},LZ={dur:30,every:.3,dmg:8,r:13,w:18};
 /* 레이저를 쓰는 동안에는 최고 고도에 떠 있는다 */
 const djUp=o=>o.rb===DJ&&o.aw>0&&o.down<=0&&!S.lz&&!S.over;
 const djOwn=()=>S.rb===DJ?S:E.rb===DJ?E:(S.mode==='title'||S.mode==='pick')?X4:null;
