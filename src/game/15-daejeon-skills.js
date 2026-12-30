@@ -21,7 +21,7 @@ function djJump(){const k=!!IN.fly;if(S.rb===DJ){if(k&&!S.jk&&S.mode==='play'&&!
 const szWind=[[30,0x9fd8ff,.22],[44,0xffffff,.1]].map(([r,c,op])=>{const m=new THREE.Mesh(djCyl,djGlow(c,op));m.rotation.x=-PI/2;m.visible=false;m.frustumCulled=false;m.userData={r,op};sc.add(m);return m;});
 const szRay=[0,1,2,3].map(djRay),muz=[0,1,2,3].map(()=>new THREE.Vector3()),szT=new THREE.Vector3();
 function djFire(){const r=Math.hypot(E.x-S.x,E.z-S.z);if(E.down>0){say('상대가 일어나면 쏘자',1.4);return;}if(S.y>2&&!(S.aw>0)){say('착지하고 쏘자',1.2);return;}if(S.net&&E.y>2){say('상대가 땅에 내려오면 쏘자',1.4);return;}if(r>SZ.range){say(`${E.rb.name} 로봇한테 더 가까이 가자`,1.4);return;}djStart(S);}
-function djStart(o){cineOn(o,'삭발','#146a94');S.sz=true;S.miss=false;S.szm=S.szf||SZ.p.map(p=>Math.random()<p?1:0);S.szf=null;o.lc=0;o.y=0;DF.y=0;o.jmp=DF.jmp=0;boom(.3,80,.7,1000);if(S.net&&o===S)nev('s','z',0,r1(S.x),r1(S.z),r1(E.x),r1(E.z),S.szm.join(''));}
+function djStart(o){cineOn(o,'삭발','#146a94');S.sz=true;S.miss=false;/* 앞 포가 나가야 다음 포 확률을 굴린다 */let ok=1;S.szm=S.szf||SZ.p.map(p=>ok=ok&&Math.random()<p?1:0);S.szf=null;o.lc=0;o.y=0;DF.y=0;o.jmp=DF.jmp=0;boom(.3,80,.7,1000);if(S.net&&o===S)nev('s','z',0,r1(S.x),r1(S.z),r1(E.x),r1(E.z),S.szm.join(''));}
 function sakTick(d){if(!S.sz)return;const o=S.lt;S.lt+=d;const t=S.lt,at=k=>o<k&&t>=k;AT.h=AT.oh+AT.od*ss(0,.35,t);AT.lc=0;DF.h=AT.oa+PI;
  const c=$('cut');c.style.opacity=ss(.15,.3,t)*(1-ss(.8,.98,t));c.style.transform=`skewX(-9deg) translateX(${(1-ss(.15,.4,t))*-60}px)`;
  if(at(.3))rise();
