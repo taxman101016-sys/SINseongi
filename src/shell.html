@@ -15,13 +15,14 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <!-- 모델·소리·그림은 따로 받는다. 다 받으면 게임 코드가 돈다 -->
 <div id="boot" role="status"><img src="assets/logo.webp" alt=""><div id="bootbar"><i></i></div><p id="boottxt">불러오는 중 0%</p><button id="bootre" hidden onclick="location.reload()">다시 시도</button></div>
-<script>(()=>{const F=@@files@@,all=F.reduce((a,f)=>a+f[2],0),$=i=>document.getElementById(i);let got=0;
+<script>(()=>{const ALL=@@files@@,F=ALL.filter(f=>!f[1].includes('.mp3')),LATER=ALL.filter(f=>f[1].includes('.mp3')).sort((a,b)=>a[2]-b[2]),all=F.reduce((a,f)=>a+f[2],0),$=i=>document.getElementById(i);let got=0;
 const show=()=>{const p=Math.min(100,Math.round(got/all*100));$('bootbar').firstChild.style.width=p+'%';$('boottxt').textContent=p<100?'불러오는 중 '+p+'%':'로봇 조립 중…';};
 const fail=()=>{$('boottxt').textContent='불러오지 못했어. 인터넷을 확인해줘.';$('bootre').hidden=false;};
-async function get([key,url,size,head],again){let n=0;try{const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);const rd=r.body.getReader(),part=[];for(;;){const{done,value}=await rd.read();if(done)break;part.push(value);n+=value.length;got+=value.length;show();}
- const u=new Uint8Array(await new Blob(part).arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));self[key]=head+btoa(s);}catch(e){got-=n;if(again)return get([key,url,size,head],again-1);throw e;}}
+async function get([key,url,size,head],again,count=1){let n=0;try{const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);const rd=r.body.getReader(),part=[];for(;;){const{done,value}=await rd.read();if(done)break;part.push(value);n+=value.length;if(count){got+=value.length;show();}}
+ const u=new Uint8Array(await new Blob(part).arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));self[key]=head+btoa(s);}catch(e){if(count)got-=n;if(again)return get([key,url,size,head],again-1,count);throw e;}}
 self.LOAD=Promise.all(F.map(f=>get(f,2))).catch(e=>{fail();throw e;});
-self.BOOTED=()=>{$('boot').remove();};
+/* 소리는 화면이 뜬 다음에 작은 것부터 하나씩 받는다 */
+self.BOOTED=()=>{$('boot').remove();(async()=>{for(const f of LATER){try{await get(f,2,0);self.SOUND&&self.SOUND();}catch(e){}}})();};
 addEventListener('error',()=>{if($('boot'))fail();});})();</script>
 <script>@@text:src/lib/peerjs.min.js@@</script>
 <script>/* 계정 없이 잇기: PeerJS 중개 서버로 서로를 찾고, 그다음부터는 브라우저끼리 직접 주고받는다 */
