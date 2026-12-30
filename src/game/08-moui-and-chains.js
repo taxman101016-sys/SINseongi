@@ -33,7 +33,7 @@ function mCam(d,sy){const t=S.lt,g=AT.side||1,w=Math.max(1,1.3/cam.aspect),hd=S.
  cam.position.y=Math.max(5,cam.position.y+sy*1.6);DF.rb.root.visible=!hide;/* 뒤에 쏟아지는 아우라: 처음부터 상대가 날아갈 때까지 이어진다 */const au=S.miss?1-ss(MT.grab+.5,MT.grab+1,t):1-ss(MT.hit+.75,MT.hit+1.15,t);rays.visible=au>.01;if(rays.visible)raysAt(t,2,ss(0,.15,t)*au,k||t>=2.78?1:.75);}
 function raysAt(t,r,o,m=1){rays.position.copy(cam.position);rays.quaternion.copy(cam.quaternion);rays.translateZ(-1000);const H=2000*Math.tan(cam.fov*D/2)*1.02;rays.scale.set(H*cam.aspect,H,1);const q=rays.material.uniforms;q.t.value=calm?1:t;q.o.value=o;q.a.value=cam.aspect;q.r.value=r;q.m.value=m;}
 /* ═════ 충남고 각성: 풀 사슬라이즈 ═════ 가까우면 1초마다 한꺼번에 채찍질, 10초마다 어디 있든 코앞으로 */
-const WH={cd:1,dmg:40,r:150,push:70},PLT={go:.3,near:.82,rel:.84,end:1.15,cd:10,first:.7,d:76};
+const WH={cd:1,dmg:35,r:150,push:70},PLT={go:.3,near:.82,rel:.84,end:1.15,cd:10,first:.7,d:76};
 function cnTick(o,d,live){if((o.wt??9)<3)o.wt=(o.wt??9)+d;const T=foe(o),me_=!(S.net&&o===E);if(!live)return;
  if(me_)o.plc-=d;if(me_&&!o.pull){if(o.plc<=0&&T.down<=0){o.plc=Math.max(PLT.cd-.5,o.plc+PLT.cd);pullGo(o);if(S.net)nev('u');}
   o.whc=Math.max(0,(o.whc||0)-d);const r=Math.hypot(T.x-o.x,T.z-o.z,((T.y||0)-(o.y||0))*.9);if(o.whc<=0&&T.down<=0&&r<WH.r&&o.lk<=0){o.whc=WH.cd;whipGo(o);if(S.net)nev('w');}}

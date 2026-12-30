@@ -41,7 +41,7 @@ function netHit(P,fx,fz,x,y,z){const bl=E.shOn&&E.sh>.5&&(Math.sin(E.h)*(S.x-E.x
 function netSp(k){nev('s',k,S.miss?1:0,r1(S.x),r1(S.z),r1(E.x),r1(E.z));}
 function netEvents(){while(NT.q.length){const e=NT.q[0],k=e[2];if(nn(e[1],0,1e6)<NT.mn||S.over){NT.q.shift();continue;}if(e[1]>NT.mn||S.mode!=='play')return;
   if(k==='s'){if(S.lz&&AT===E)return;NT.q.shift();if(S.lz){if(NT.host)continue;/* 동시에 쓰면 방장 것이 먼저 */const w=S.rb,mine=S.wz;oClear();S.lz=false;S.lt=0;if(mine)S.awu=0;else if(w===A)S.og=OG;else{S.lc=1;S.rc=RG;}say('상대 필살기가 더 빨랐어',1.2);}
-   if(S.hp<=0)continue;E.x=nn(e[5],-FR,FR);E.z=nn(e[6],-FR,FR);S.x=nn(e[7],-FR,FR);S.z=nn(e[8],-FR,FR);S.y=E.y=0;S.vy=0;S.air=false;S.up=0;S.force=!!e[4];if(e[3]==='w')wStart(E);else if(E.rb===A)oStart(E);else if(E.rb===B)pStart(E);else if(E.rb===DJ){S.szf=[0,1,2,3].map(i=>String(e[9])[i]==='1'?1:0);djStart(E);}else mStart(E);S.force=undefined;continue;}
+   if(S.hp<=0)continue;E.x=nn(e[5],-FR,FR);E.z=nn(e[6],-FR,FR);S.x=nn(e[7],-FR,FR);S.z=nn(e[8],-FR,FR);/* 정시와 각성은 떠 있는 나에게도 오므로 내 높이를 남겨 둔다 */E.y=0;if(!(e[3]==='w'||e[3]==='p'))S.y=0;S.vy=0;S.air=false;S.up=0;S.force=!!e[4];if(e[3]==='w')wStart(E);else if(E.rb===A)oStart(E);else if(E.rb===B)pStart(E);else if(E.rb===DJ){S.szf=[0,1,2,3].map(i=>String(e[9])[i]==='1'?1:0);djStart(E);}else mStart(E);S.force=undefined;continue;}
   NT.q.shift();
   if(k==='g'){if(S.lz||S.down>0||!(E.aw>0)||E.rb!==A)continue;const fx=nn(e[4],-1,1),fz=nn(e[5],-1,1);if(e[3]){S.bul=(S.bul||0)+1;shieldChip(S);}else dealt(S,AW.dmg);continue;}
   if(k==='a'){if(E.rb===B&&E.aw>0){E.atk=null;E.acd=0;slashStart(E,e[3]?'pow':'dash');if(E.atk)E.atk.hook=!!e[4];}continue;}

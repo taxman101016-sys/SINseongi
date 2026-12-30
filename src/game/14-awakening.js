@@ -45,9 +45,10 @@ function spears(o,i,k,dir){const w=SPEAR[i];if(!w)return;w.visible=k>.01;if(!w.v
 /* 조준: 화면 가운데가 가리키는 곳. 상대 몸에 닿으면 거기, 아니면 땅이나 먼 곳 */
 function rayBody(o,d,T){const dx=d.x,dz=d.z,ox=o.x-T.x,oz=o.z-T.z,A_=dx*dx+dz*dz;if(A_<1e-6)return null;const B_=ox*dx+oz*dz,C_=ox*ox+oz*oz-34*34,q=B_*B_-A_*C_;if(q<0)return null;const t=(-B_-Math.sqrt(q))/A_;if(t<0)return null;const y=o.y+d.y*t;return y>(T.y||0)&&y<(T.y||0)+150?t:null;}
 /* 대신고: 조준점 없이 총은 로봇 정면으로. 좌우는 로봇이 돌고, 위아래는 총이 들린다. 거리만 상대에 맞춰 두 총알 줄기를 모은다 */
-function aimFor(o){const T=foe(o),l=cl(Math.hypot(T.x-o.x,T.z-o.z),150,1200),p=cl(S.lookP,-.5,1.1);return av(o.x+Math.sin(o.h)*l,(o.y||0)+90+Math.tan(p)*l,o.z+Math.cos(o.h)*l);}
+function aimFor(o){const T=foe(o),l=cl(Math.hypot(T.x-o.x,T.z-o.z),150,1200),dj=o.rb===DJ,p=cl(S.lookP,dj?-1.5:-.5,1.1),
+ /* 대전고는 더 내리면 조준점이 발밑 땅까지 당겨진다 */k=dj?cl(-.5-p,0,1):0,h=l*(1-k);return av(o.x+Math.sin(o.h)*h,((o.y||0)+90+Math.tan(Math.max(p,dj?-.5:p))*l)*(1-k),o.z+Math.cos(o.h)*h);}
 const mouseAim=()=>S.mode==='play'&&!SETON&&!seeing&&!S.over&&!S.lz&&!awBusy()&&S.aw>0&&(S.rb===A||S.rb===DJ);
-addEventListener('mousemove',e=>{if(!mouseAim()||!e.buttons)return;const k=.0036*SET.sens/100,c=v=>cl(v||0,-160,160);S.h-=c(e.movementX)*k;S.lookP=cl(S.lookP-c(e.movementY)*k*(SET.inv?-1:1),-.5,1.1);});
+addEventListener('mousemove',e=>{if(!mouseAim()||!e.buttons)return;const k=.0036*SET.sens/100,c=v=>cl(v||0,-160,160);S.h-=c(e.movementX)*k;S.lookP=cl(S.lookP-c(e.movementY)*k*(SET.inv?-1:1),S.rb===DJ?-1.5:-.5,1.1);});
 function aimTick(d){if(!(S.aw>0&&(S.rb===A||S.rb===DJ))||S.over||S.mode!=='play')return;if(!mouseAim()&&!coarse)return;
  /* 화면 끌기·터치로 돌린 시점은 로봇 방향으로 옮기고, 카메라는 항상 로봇 뒤 */
  S.h+=S.lookY;S.lookY=0;ly=0;S.fy=S.h;S.idle=0;}
@@ -104,9 +105,9 @@ function slashHit(o,T,n,push){const dx=T.x-o.x,dz=T.z-o.z,r=Math.hypot(dx,dz)||1
 function takeSlash(T,n,fx,fz,push,bl){if(bl){T.shn--;T.bk=1;T.kx=fx*40;T.kz=fz*40;if(T.shn<=0){T.shc=SHC;T.shT=0;say(T===S?`방패 끝! ${SHC}초 재정비`:'상대 방패를 뚫었어!',1.5);}else say(T===S?'칼을 막았어!':'상대가 막았어',.9);return;}
  T.kx=fx*push;T.kz=fz*push;T.st=.5;if(T.lkc<=0){T.lk=.3;T.lkc=1.2;}T.pt=9;T.pq=0;dealt(T,n);}
 /* 각성 시작 */
-function canAwaken(o){return !o.awu&&!(o.aw>0)&&o.down<=0&&!awBusy()&&!S.lz&&!S.over&&!((o.y||0)>2)&&!((foe(o).y||0)>2&&S.net);}
+function canAwaken(o){return !o.awu&&!(o.aw>0)&&o.down<=0&&!awBusy()&&!S.lz&&!S.over&&!((o.y||0)>2);}
 function awaken(o){if(S.mode!=='play')return;if(o.awu){if(o===S)say('각성은 한 전투에 한 번만 쓸 수 있어',1.4);return;}if(!canAwaken(o)){if(o===S)say('땅에 서 있을 때 각성할 수 있어',1.2);return;}wStart(o);if(S.net&&o===S)netSp('w');}
-function wStart(o){o.awu=1;awNew=true;AT=o;DF=foe(o);S.wz=true;S.lz=true;S.lt=0;for(const p of[S,E]){Object.assign(p,{sp:0,v:0,turn:0,pt:9,pq:0,rd:0,kx:0,kz:0,vy:0,crouch:0,burst:0,shT:0,ds:0,st:0,sh:0,shOn:false,atk:null,web:null,y:0});p.rb.shield.visible=false;}S.air=false;S.up=0;mt=.01;
+function wStart(o){const fy=foe(o).y||0;o.awu=1;awNew=true;AT=o;DF=foe(o);S.wz=true;S.lz=true;S.lt=0;for(const p of[S,E]){Object.assign(p,{sp:0,v:0,turn:0,pt:9,pq:0,rd:0,kx:0,kz:0,vy:0,crouch:0,burst:0,shT:0,ds:0,st:0,sh:0,shOn:false,atk:null,web:null,y:0});p.rb.shield.visible=false;}DF.y=fy;S.air=false;S.up=0;mt=.01;
  const r=Math.atan2(DF.x-o.x,DF.z-o.z);o.h=r;const c=$('cut');c.textContent='각성';c.style.webkitTextStrokeColor=o.rb===A?'#0b3a29':o.rb===B?'#5a0f0c':o.rb===CN?'#0b2f7d':'#146a94';document.body.classList.add('cine');boom(.3,60,1,400);rise();}
 function wEnd(){S.wz=false;document.body.classList.remove('cine');rays.visible=false;$('cut').style.opacity=0;showR();for(const w of SPEAR)if(w)w.visible=false;}
 function awOff(o){o.aw=0;o.atk=null;o.web=null;o.pull=null;if(o.rb===CN)return;if(o.rb===DJ){bigOff(bigOf(o));return;}if(o.rb===A){hands(1);for(const g of GUN)if(g)g.visible=false;}else{kat(0);for(const c of CABLE)c.visible=false;}}

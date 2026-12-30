@@ -45,7 +45,7 @@ const BIG=[0,1].map(()=>{const g=new THREE.Group(),core=new THREE.Group(),m=(c,m
  for(const[z,r]of[[34,11.5],[58,18]]){const t=new THREE.Mesh(new THREE.TorusGeometry(r,2.2,10,40),gold);t.position.z=z;core.add(t);}
  const lens=new THREE.Mesh(new THREE.CircleGeometry(16,32),djGlow(0x59d6ff,.95));lens.position.z=50;core.add(lens);dark.side=THREE.DoubleSide;
  g.add(core);g.visible=false;sc.add(g);const ray=djRay();ray.a.material.color.set(0x35c4ff);ray.c=[[1.6,0x2aa8ff,.34],[2.5,0x1268ff,.16]].map(([k,c,op])=>{const q=new THREE.Mesh(djCyl,djGlow(c,op));q.frustumCulled=false;q.userData={k,op};ray.add(q);return q;});ray.e=halo();ray.e.material=ray.h.material.clone();ray.e.visible=false;sc.add(ray.e);return{g,core,lens,can:null,ray,o:null,dir:new THREE.Vector3(0,0,1),end:new THREE.Vector3(),on:false};});
-const bigOf=o=>BIG[o===E?1:0],bigAt=(o,v)=>v.set(o.x+Math.sin(o.h)*6,(o.y||0)+188,o.z+Math.cos(o.h)*6);
+const bigOf=o=>BIG[o===E?1:0],/* 발밑을 겨누면 포를 앞으로 내밀어 빔이 제 몸을 덜 지나게 한다 */bigAt=(o,v)=>{const a=o.aimP,r=6+54*(a?cl(1-Math.hypot(a.x-o.x,a.z-o.z)/150,0,1):0);return v.set(o.x+Math.sin(o.h)*r,(o.y||0)+188,o.z+Math.cos(o.h)*r);};
 const bv=new THREE.Vector3(),bw=new THREE.Vector3(),bq=new THREE.Quaternion(),bqq=new THREE.Quaternion(),bm=new THREE.Vector3(),Z_=new THREE.Vector3(0,0,1),SLOT=[[1,1],[-1,1],[-1,-1],[1,-1]];
 /* t: 각성 컷신 시간. 다 합쳐진 뒤에는 5 */
 function bigPose(o,B,t){if(!B.can){B.can=DJ.J.can.map(c=>{const q=c.clone(true);q.userData.m=c.userData.m.clone();sc.add(q);return q;});}

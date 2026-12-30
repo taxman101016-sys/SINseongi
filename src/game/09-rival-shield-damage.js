@@ -77,7 +77,7 @@ function rival(d){if(S.net){netRival(d);return;}hookTurn(E,d);const cin=S.oz||S.
   /* 네가 주먹을 내면 가끔 방패를 든다. 연달아 맞고 있으면 더 자주 */
   if(S.pt<.12&&!E.seen){E.seen=1;if(r<150&&E.shc<=0&&E.burst<=0&&Math.random()<(E.lkc>.2?.5:.3))E.shT=.8+Math.random()*1.3;}else if(S.pt>.3)E.seen=0;
   const rdy=E.rb===A?E.og>=OG:E.lc>=1;if(rdy)E.spT-=d;else E.spT=.8+Math.random()*2;
-  if(rdy&&!(E.aw>0)&&E.spT<=0&&E.lk<=0&&E.y<=0&&S.y<2&&r>70&&r<(E.rb===DJ?SZ.range-10:430)&&E.pt>=PCD){E.shT=0;E.shOn=false;if(E.rb===A)oStart(E);else if(E.rb===B)pStart(E);else if(E.rb===DJ)djStart(E);else mStart(E);}
+  if(rdy&&!(E.aw>0)&&E.spT<=0&&E.lk<=0&&E.y<=0&&(S.y<2||E.rb===B)&&r>70&&r<(E.rb===DJ?SZ.range-10:E.rb===B?500:430)&&E.pt>=PCD){E.shT=0;E.shOn=false;if(E.rb===A)oStart(E);else if(E.rb===B)pStart(E);else if(E.rb===DJ)djStart(E);else mStart(E);}
   else if(E.lk<=0&&!(E.y>0)){
    if(E.shT<=0){if(E.burst>0){if(E.pt>=PCD){if(r<170){punchOf(E);E.burst--;}else E.burst=0;if(E.burst<=0){E.cd=.5+Math.random()*.7;if(Math.random()<.4)E.rt=.9;}}}
     else if(E.cd<=0&&r<118&&fr<.4&&S.y<50)E.burst=2+Math.floor(Math.random()*3);}
