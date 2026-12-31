@@ -56,6 +56,11 @@
 
 수치를 바꾸면 이 표와 `src/shell.html` 의 로봇 카드 숫자도 같이 고친다.
 
+## 대신고 모델
+- 원본은 `model/daesin.glb`(블렌더에서 받은 최종 수정안). `node model/daesin.mjs` 가 관절 회전축·재질 이름·문양 좌표를 맞춰 `assets/GLB.glb` 를 만들고, `node build.mjs` 가 줄여서 `assets/GLB.pak.gz` 로 만든다.
+- 관절 길이를 바꾸면 `03-daesin-robot-and-motion.js` 의 `A`(`eye`, `hip`, `seg`, `foot`, `low`)와 팔꿈치·허리 자리도 맞춘다.
+- `GLS.bin.gz` 의 모서리 깎기 자료는 예전 대신고용이라 대신고에는 안 쓴다.
+
 ## 대전고
 - 모델 `assets/DJG.glb` (블렌더에서 만든 것). 게임은 빌드가 줄여 만든 `assets/DJG.pak.gz` 를 받으므로, 모델을 바꾸면 `node build.mjs` 를 다시 돌린다. `05b-daejeon-robot.js` 가 노드 이름(`몸통`, `레이저 포 위 왼쪽` 등)으로 관절을 나누므로 다시 내보낼 때 이름을 바꾸지 않는다. 가슴 문양은 재질 이름으로 골라 조종석 문과 방패로 쓴다.
 - 기술은 `15-daejeon-skills.js`. 변신 보기는 `views/daejeon.html`(받은 완성 페이지, 빌드에 넣지 않고 누를 때 바로 연다).

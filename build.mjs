@@ -23,10 +23,10 @@ function packModel(src){const b=R(src),jl=b.readUInt32LE(12),j=JSON.parse(b.suba
   acc.push(e);});
  if(j.images&&j.images.length)throw new Error(src+': 그림이 든 모델은 packModel 이 아직 못 다룬다');
  const head=Buffer.from(JSON.stringify({j,len:bin.length,acc})),len=Buffer.alloc(4);len.writeUInt32LE(head.length);return gzipSync(Buffer.concat([len,head,...body]),{level:9});}
-W('assets/DJG.pak.gz',packModel('assets/DJG.glb'));
+W('assets/DJG.pak.gz',packModel('assets/DJG.glb'));W('assets/GLB.pak.gz',packModel('assets/GLB.glb'));
 // 따로 받는 파일: [코드에서 쓰는 이름, 주소, 크기, 앞에 붙일 글자]. 주소 뒤 ?v= 는 내용이 바뀌면 새로 받게 한다
 const png='data:image/png;base64,',webp='data:image/webp;base64,';
-const files=JSON.stringify([['GLB','GLB.glb'],['DJG','DJG.pak.gz'],['CNM','CNM.bin.gz'],['GUNG','GUNG.glb'],['SPRG','SPRG.glb'],['GLS','GLS.bin.gz'],['SBG','SBG.mp3'],['AWM','AWM.mp3'],['SVS','SVS.mp3'],['STEP','STEP.mp3'],
+const files=JSON.stringify([['GLB','GLB.pak.gz'],['DJG','DJG.pak.gz'],['CNM','CNM.bin.gz'],['GUNG','GUNG.glb'],['SPRG','SPRG.glb'],['GLS','GLS.bin.gz'],['SBG','SBG.mp3'],['AWM','AWM.mp3'],['SVS','SVS.mp3'],['STEP','STEP.mp3'],
  ['PNG','PNG.png',png],['PNG2','PNG2.png',png],['PNG3','PNG3.png',png],['VPA','VPA.webp',webp],['VPB','VPB.webp',webp],['VPC','VPC.webp',webp]]
  .map(([k,f,head=''])=>{const d=R('assets/'+f);return[k,'assets/'+f+'?v='+createHash('sha1').update(d).digest('hex').slice(0,8),d.length,head];}));
 const game=readdirSync('src/game').filter(f=>f.endsWith('.js')).sort().map(f=>text('src/game/'+f)).join('');

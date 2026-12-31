@@ -1,5 +1,5 @@
 /* ───── 대신고 로봇 ───── */
-const K=1.27595,me=new THREE.Group(),bodyG=new THREE.Group();me.add(bodyG);sc.add(me);const N={};
+const K=150/119.4,me=new THREE.Group(),bodyG=new THREE.Group();me.add(bodyG);sc.add(me);const N={};
 const S={x:0,z:0,y:0,vy:0,h:0,sp:0,turn:0,ph:0,amp:0,pw:1,fly:0,air:false,crouch:0,pt:9,pk:3,pq:0,hitP:0,view:0,lookY:0,lookP:0,idle:0,shake:0,lean:0,lz:false,lt:0,lc:1,ch:0,beam:0,wins:0,broken:0,mode:'title',bt:0,back:0,oz:false,og:0,ogt:0,pz:false,mz:false,att:1,ai:0,over:0,zm:1,fy:0,st:0,kx:0,kz:0,kn:0,down:0,rd:0,sh:0,shn:4,shc:0};
 const X3={x:0,z:-30,y:0,h:0,ph:0,amp:0,hp:500,st:0,down:0,kx:0,kz:0,kn:0,pk:3,pt:9,rd:0,ds:0,sh:0,v:0,aw:0,lw:0,crouch:0,back:0};
 const X4=Object.assign({},X3);
@@ -7,7 +7,7 @@ const E={x:0,z:560,h:PI,ph:0,amp:0,hp:500,st:0,down:0,kx:0,kz:0,kn:0,rb:null};
 let PQL=1;const IN={f:0,t:0,run:false,fly:false};let shakeOn=true,EXB=1.1;
 function setup(g){const r=g.scene;r.updateMatrixWorld(true);r.traverse(o=>{if(o.name&&!N[o.name])N[o.name]=o;});
  // 팔꿈치 관절 만들기
- for(const s of['L','R']){const a=N['arm_group_'+s],e=new THREE.Group();const sx=s==='L'?1:-1,jm=N[s==='L'?'elbow':'elbow_1'].material;e.position.set(22*sx,-201,0);a.add(e);/* 모델 안쪽은 도면 단위 */const jc=(rr,w,x,y)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,w,20),jm);m.rotation.z=PI/2;m.position.set(x*sx,y,0);a.add(m);};jc(42,50,20,-201);jc(30,36,-4,-8);{const m=new THREE.Mesh(new THREE.BoxGeometry(36,64,56),jm);m.position.set(-6*sx,-36,0);a.add(m);}e.updateMatrixWorld(true);for(const n of['forearm_','forearm_d_','cuff_o_','cuff_i_','hand_'])if(N[n+s])e.attach(N[n+s]);N['elbow_axis_'+s]=e;a.rotation.order='YXZ';}
+ for(const s of['L','R']){const a=N['arm_group_'+s],e=new THREE.Group();const sx=s==='L'?1:-1,jm=N[s==='L'?'elbow':'elbow_1'].material;e.position.set(20.2*sx,-184.9,0);a.add(e);/* 모델 안쪽은 도면 단위 */const jc=(rr,w,x,y)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,w,20),jm);m.rotation.z=PI/2;m.position.set(x*sx,y,0);a.add(m);};jc(39,46,18,-185);jc(28,33,-4,-7);{const m=new THREE.Mesh(new THREE.BoxGeometry(33,59,52),jm);m.position.set(-6*sx,-33,0);a.add(m);}e.updateMatrixWorld(true);for(const n of['forearm_','forearm_d_','cuff_o_','cuff_i_','hand_'])if(N[n+s])e.attach(N[n+s]);N['elbow_axis_'+s]=e;a.rotation.order='YXZ';}
  for(const c of N.hand_R.children)if(!c.isMesh&&!/^finger/.test(c.name)&&c.children.length){c.name='thumb_R';N.thumb_R=c;const k=c.children.find(x=>!x.isMesh);if(k){k.name='thumb_R1';N.thumb_R1=k;}}
  // 같은 관절 안에서 같은 재질끼리 합쳐서 가볍게
  const piv=new Set(Object.entries(N).filter(([n])=>/^(hip_axis|knee_axis|cap_axis|ankle_axis|arm_group|elbow_axis|glass_wings|gate_door|fold_\d|chest_gate|head|finger\d_\d_1$|thumb_R)/.test(n)).map(e=>e[1]));piv.add(r);const own=o=>{while(!piv.has(o))o=o.parent;return o;},B=new Map(),PH=new Map();
@@ -16,7 +16,7 @@ function setup(g){const r=g.scene;r.updateMatrixWorld(true);r.traverse(o=>{if(o.
  r.traverse(o=>{if(!o.isMesh)return;const p=own(o),key=palmKey(o,p),k=o.material.uuid;let m=B.get(key);if(!m)B.set(key,m=new Map());if(!m.has(k))m.set(k,{mat:o.material,l:[]});let q=o.geometry.clone();if(q.index)q=q.toNonIndexed();for(const n in q.attributes)if(!['position','normal','uv'].includes(n))q.deleteAttribute(n);if(!q.attributes.uv)q.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(q.attributes.position.count*2),2));q.morphAttributes={};const mw=new THREE.Matrix4().copy(p.matrixWorld).invert().multiply(o.matrixWorld);q.applyMatrix4(mw);m.get(k).l.push(q);m.get(k).o=(m.get(k).o||[]).concat(o);});
  const tx=new THREE.TextureLoader().load(self.PNG);tx.flipY=false;tx.colorSpace=THREE.SRGBColorSpace;
  for(const[key,m]of B)for(const{mat,l,o}of m.values()){const p=key.palm?key.p:key;for(const x of o)x.parent.remove(x);const e=new THREE.Mesh(mergeGeometries(l),mat);if(mat.name==='school_mark')mat.map=tx;e.castShadow=!mat.transparent;e.receiveShadow=true;p.add(e);if(key.palm)(key.palm.userData.palm||=[]).push(e);}
- {/* 허리 관절 */const w=new THREE.Group();w.position.y=103/K;r.add(w);r.updateMatrixWorld(true);const bb=new THREE.Box3(),mv=[];for(const m of[...r.children])if(m.isMesh){bb.setFromObject(m);if((bb.min.y+bb.max.y)/2*K>108)mv.push(m);}
+ {/* 허리 관절 */const w=new THREE.Group();w.position.y=86.9;r.add(w);r.updateMatrixWorld(true);const bb=new THREE.Box3(),mv=[];for(const m of[...r.children])if(m.isMesh){bb.setFromObject(m);if((bb.min.y+bb.max.y)/2>90.4)mv.push(m);}
   for(const n of['head','glass_wings','arm_group_L','arm_group_R','cabin','chest_gate'])if(N[n])mv.push(N[n]);for(const m of mv)w.attach(m);A.tor=w;A.ws=N.glass_wings.scale.x;}
  r.scale.setScalar(K);bodyG.add(r);seat(A);}
 /* 조종석 눈 위치를 허리 위쪽에 붙이기 */
@@ -26,9 +26,9 @@ const BU=.0845*1.2;/* 두 로봇 모두 키 150m */
 const rv=new THREE.Group(),rvB=new THREE.Group();rv.add(rvB);rvB.add(RV.robot);RV.robot.scale.setScalar(BU);RV.setHand(0);sc.add(rv);
 for(const a of RV.arms){a.a.rotation.order='YXZ';}
 const visor=RV.head.userData.m.EYE;
-const A={name:'대신고',root:me,body:bodyG,u:K,eye:[0,132.7,18]/* 1인칭 눈: 주먹이 화면을 가리지 않게 가슴 위로 올렸다 */,cy:84,py:-77,kn:107,hip:81.6,seg:{a:33.5,b:36.5,dz:-.068},foot:{h:12.4,hz:-8.4,tz:17.2},
+const A={name:'대신고',root:me,body:bodyG,u:K,eye:[0,134.9,15.6]/* 1인칭 눈: 주먹이 화면을 가리지 않게 가슴 위로 올렸다 */,cy:84,py:-77,kn:107,hip:90.8,seg:{a:33,b:44.4,dz:-.068},foot:{h:14.2,hz:-11.3,tz:18.3},
  leg(i,H,Q,ank,ab=0){const s=i?'R':'L';N['hip_axis_'+s].rotation.x=-H*D;N['hip_axis_'+s].rotation.z=ab;N['ankle_axis_'+s].rotation.z=-ab;N['knee_axis_'+s].rotation.x=Q*D;N['cap_axis_'+s].rotation.x=Q*.45*D;N['ankle_axis_'+s].rotation.x=ank*D;const f=N['knee_fold_'+s];if(f)f.children.forEach((x,k)=>x.rotation.x=Q*k/4*D);},
- low:(H,Q)=>63.9-26.2*Math.cos(H*D)-Math.max(28.6*Math.cos((H-Q)*D)+9.1,3.6),
+ low:(H,Q)=>72.3-26.2*Math.cos(H*D)-Math.max(35.3*Math.cos((H-Q)*D)+10.7,3.6),
  arm(i,rx,ry,rz,el,tw){const s=i?'R':'L',g=i?-1:1;{const e=N['elbow_axis_'+s].rotation;e.order='YXZ';if(tw!==undefined)e.y=tw*g*D;}N['arm_group_'+s].rotation.set(rx*D,ry*g*D,rz*g*D);N['elbow_axis_'+s].rotation.x=el*D;},
  fist:(i,v)=>N['hand_'+(i?'R':'L')].getWorldPosition(v),
  extra(q){const z=1+q.fly*.12+Math.sin(time*9)*.012*q.fly;N.glass_wings.scale.set(z*this.ws,z*this.ws,this.ws);N.head.rotation.x=(q.kn||0)*.3+R0(this)[0];N.head.rotation.y=R0(this)[1];}};
